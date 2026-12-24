@@ -500,17 +500,47 @@ for u in(.22,): Wr.b(u-.073,u+.073,.0,.028,1.05,1.136,WHITE)
 # exterior
 cur[0]='ext'
 box(-60,60,-60,80,-.7,-.6,GRASS,0);box(.6,2.35,4.74,5.64,-.6,-.03,CONC);box(.6,2.35,5.64,5.9,-.6,-.2,CONC);box(.6,2.35,5.9,6.15,-.6,-.37,CONC)
-def pine(x,y,h):
-    v=[];f=[];T=15;N=22
-    for i in range(T):
-        t=i/T; z=-.6+h*(.10+.86*t); R=h*.17*(1-t)**.85+.05; a0=len(v); v.append((x,y,z+h*.13)); 
-        for k in range(N):
-            q=6.283*k/N+random.uniform(-.1,.1); rr=R*(random.uniform(.85,1.15) if k%2 else random.uniform(.4,.65)); v.append((x+rr*math.cos(q),y+rr*math.sin(q),z-(.05*h*(1-t)*random.uniform(.5,1.2) if k%2 else 0)))
-        for k in range(N): f.append((a0,a0+1+k,a0+1+(k+1)%N))
-    me=bpy.data.meshes.new('p');me.from_pydata(v,[],f);ob=bpy.data.objects.new('p',me);C.objects.link(ob);add(ob,random.choice(PM))
-PM=[mat('p%d'%i,c,1) for i,c in enumerate(('4C5C45','56664F','62705C','6D7A6A'))]
-for i in range(60): pine(random.uniform(-26,30),random.uniform(24,48),random.uniform(7,13))
-for i in range(50): pine(random.uniform(-52,-26),random.uniform(-16,24),random.uniform(7,13))
+# The garden, placed by eye from the owner's photo. The trees behind are woodland.jpg, drawn by index.html
+def beam(a,b,z0,z1,d0,d1,m,off=0):
+    # a board from a to b on plan, between two offsets to the left of that line
+    a,b=Vector((a[0],a[1],0)),Vector((b[0],b[1],0)); n=Vector((-(b-a).y,(b-a).x,0)).normalized()
+    v=[p+n*d+Vector((0,0,z)) for p in(a,b) for d in(d0,d1) for z in(z0,z1)]
+    me=bpy.data.meshes.new('g'); me.from_pydata(v,[],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]); ob=bpy.data.objects.new('g',me); C.objects.link(ob); return add(ob,m)
+def along(a,b,s): return (a[0]+(b[0]-a[0])*s,a[1]+(b[1]-a[1])*s)
+G0=-.6
+LARCH=[mat('larch%d'%i,c,.9) for i,c in enumerate(('A08C74','8E7B66','B09A80','96826F'))]; REDM=mat('redroof','8C2F31',.6); WEATH=[mat('weath%d'%i,c,.95) for i,c in enumerate(('8F8D83','7F7D73','9C998E'))]
+PICK=mat('picket','B4B0A8',.95); SHED=mat('shedred','8A4A41',.85); FELT=mat('felt','6F777B',.9); POLE=mat('pole','A98F74',.9); PANE=mat('pane','1C2226',.15)
+# long larch-clad shed on the left: overlapping vertical boards, red metal roof edge, two windows and a door
+P,Q_=(-5.1,10.2),(-4.22,23.4); L_=math.dist(P,Q_); nb=int(L_/.145)
+beam(P,Q_,G0,G0+2.42,.05,4.0,LARCH[1])
+for i in range(nb):
+    beam(along(P,Q_,i/nb),along(P,Q_,(i+.93)/nb),G0+.05,G0+2.42,-.025*(i%2),.05,LARCH[random.randrange(4)])
+n_=Vector((-(Q_[1]-P[1]),Q_[0]-P[0])).normalized(); E_=(P[0]+n_.x*4,P[1]+n_.y*4)
+for i in range(27): beam(along(E_,P,i/27),along(E_,P,(i+.93)/27),G0+.05,G0+2.42,-.025*(i%2),.05,LARCH[random.randrange(4)])
+beam(along(P,Q_,-.02),along(P,Q_,1.02),G0+2.42,G0+2.60,-.12,4.2,REDM)
+for a_,b_,z0,z1 in((.36,.43,1.2,1.95),(.80,.87,1.1,1.8)):
+    beam(along(P,Q_,a_),along(P,Q_,b_),G0+z0,G0+z1,-.05,.0,LARCH[0]);m_=(a_+b_)/2
+    for u,v in((a_+.006,m_-.002),(m_+.002,b_-.006)): beam(along(P,Q_,u),along(P,Q_,v),G0+z0+.07,G0+z1-.06,-.055,.0,PANE)
+for u in(.625,.698): beam(along(P,Q_,u),along(P,Q_,u+.002),G0+.05,G0+2.05,-.032,.0,LARCH[1])
+beam(along(P,Q_,.622),along(P,Q_,.703),G0+2.03,G0+2.11,-.06,.0,LARCH[0])
+# white picket fence at the end
+a_,b_=(-4.3,22.9),(6.7,22.9)
+for z in(.25,.80): beam(a_,b_,G0+z,G0+z+.08,.0,.03,PICK)
+for i in range(82):
+    x0=a_[0]+i*.134;v=[(x0,y_,G0+z) if k!=2 else (x0+.045,y_,G0+1.16) for y_ in(22.875,22.9) for k,z in((0,.06),(1,1.08),(2,0))]
+    v=[(x,y_,z) for y_ in(22.875,22.9) for x,z in((x0,G0+.06),(x0+.09,G0+.06),(x0+.09,G0+1.08),(x0+.045,G0+1.16),(x0,G0+1.08))]
+    me=bpy.data.meshes.new('p');me.from_pydata(v,[],[(0,1,2,3,4),(9,8,7,6,5)]+[(k,k+5,(k+1)%5+5,(k+1)%5) for k in range(5)]);ob=bpy.data.objects.new('p',me);C.objects.link(ob);add(ob,PICK)
+# weathered hit-and-miss fence on the right
+a_,b_=(4.75,4.9),(6.75,22.9);n=11
+for i in range(n):
+    u,v=along(a_,b_,i/n),along(a_,b_,(i+1)/n); beam(u,along(u,v,.05),G0,G0+1.68,-.05,.05,WEATH[1])
+    for k in range(9): beam(u,v,G0+.10+k*.175,G0+.24+k*.175,*((.05,.075) if k%2 else (-.075,-.05)),WEATH[random.randrange(3)])
+# small red shed and the pole
+x0,x1,y0,y1=3.55,5.9,19.2,21.0
+for k in range(14): box(x0,x1,y0-.012*(k%2),y1,G0+.05+k*.133,G0+.05+k*.133+.13,SHED,0)
+v=[(x,y,z) for x in(x0-.08,x1+.08) for y,z in((y0-.1,G0+1.86),((y0+y1)/2,G0+2.3),(y1+.1,G0+1.86))]
+me=bpy.data.meshes.new('r');me.from_pydata(v,[],[(0,1,4,3),(1,2,5,4),(0,2,1),(3,4,5),(0,3,5,2)]);ob=bpy.data.objects.new('r',me);C.objects.link(ob);add(ob,FELT)
+cyl((6.05,16.8,G0),(6.12,16.8,G0+6.0),.13,POLE,16)
 # ---- lighting
 w=bpy.data.worlds.new('w');S.world=w;w.use_nodes=True;bg=w.node_tree.nodes['Background'];bg.inputs[0].default_value=(.80,.90,1,1);bg.inputs[1].default_value=2.0
 def area(loc,rot,sx,sy,p,col=(1,1,1)):

@@ -11,6 +11,7 @@ Give Claude this repository (the `kitchen` folder) and say what you want changed
 ## Files
 
 - `DESIGN.md`: decisions so far. `notes.html` is the same as a web page, built by `make_notes.py`.
+- `woodland.jpg`: the trees outside, wrapped round the garden by `index.html`.
 - `images/`: pictures of the current design.
 - `index.html`: the browser configurator. `O` lists every choice, `ST` the ready-made styles, `V` the viewpoints, and `free` where you can walk.
 - `build_model.py`: the 3D model. Every cabinet, wall and appliance, in metres.

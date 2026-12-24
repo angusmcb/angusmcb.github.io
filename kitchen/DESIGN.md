@@ -15,6 +15,7 @@ What has been decided for this shaker kitchen and utility room, why, and what is
 ![The hob wall without the corner cabinet, so the shelf runs to the corner](images/hob-without-corner-cabinet.jpg)
 ![Fluted Belfast sink under the window, with garden doors to the right](images/sink.jpg)
 ![Ovens, American fridge freezer and pull-out larder](images/ovens-fridge-larder.jpg)
+![View of the garden from the French doors](images/view-outside.jpg)
 ![Looking from the dining room to the garden doors](images/from-dining.jpg)
 ![Looking back to the dining room](images/back-to-dining.jpg)
 ![Both rooms from above](images/layout-from-above.jpg)
@@ -30,6 +31,15 @@ Sizes come from the architect's plans, drawings BW02A and BW04A (revision A, Oct
 - **Garden end:** French doors in a 1600 mm opening. **Dining end:** a 1700 mm wide opening.
 - **Hob wall:** 4365 mm, no windows. It is an outside wall.
 - **Utility:** about 3.68 x 1.67 m, scaled from the plan because no sizes are written on it. The 2.4 m ceiling is assumed. It has an outside door, a sliding door to the dining room and a sun tunnel.
+
+## The view
+
+Taken from the owner's photo of the garden, December 2026: a long larch-clad shed with a red roof edge on the left, a white picket fence, a small red shed, a wooden pole, a weathered fence on the right, and tall Scots pines behind.
+
+- The sheds, fences and pole are modelled in `build_model.py`. Their sizes and positions are judged from the photo, not measured.
+- The trees are `woodland.jpg`, a crop of that photo, supplied by the owner for this design. The full photo is not in this repository.
+- The view west, through the sink window and utility door, isn't in the photo. The same trees are repeated there as a stand-in.
+- The movable things in the photo, including the timber platform and canoe, are left out.
 
 ## Layout
 
