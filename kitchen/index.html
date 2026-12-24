@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Shaker kitchen walkthrough</title>
+<meta name="claude:search" content="A real-time 3D walkthrough of a shaker-style kitchen and utility room. Drag to look, use the thumb pad or arrow keys to walk, jump between viewpoints, open a cutaway view from above, and change the cabinet and worktop colours.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{--bg:#1d2a24;--ink:#f4f0e6;--on:#f4f0e6;--onink:#1d2a24}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Gill Sans","Gill Sans Nova",Calibri,system-ui,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#v{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);padding:24px}
+#load h1{font-size:32px;line-height:1.05;margin:0 0 10px;font-weight:600}
+#load p{margin:0}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:8px 0 10px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;touch-action:pan-x}
+.row::-webkit-scrollbar{display:none}
+button{font:inherit;color:var(--ink);background:none;border:1px solid #f4f0e655;border-radius:4px;min-height:44px;padding:0 14px;flex:none;cursor:pointer}
+button[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+button:focus-visible{outline:3px solid #d9a95b;outline-offset:2px}
+.sw{display:flex;align-items:center;gap:8px}
+.sw i{width:22px;height:22px;border-radius:50%;border:1px solid #0004}
+.lab{align-self:center;flex:none;font-size:15px;opacity:.85}
+#pad{position:fixed;right:18px;bottom:134px;width:112px;height:112px;border-radius:50%;background:#1d2a2499;border:1px solid #f4f0e666;touch-action:none}
+#pad b{position:absolute;left:34px;top:34px;width:44px;height:44px;border-radius:50%;background:var(--on)}
+#hint{position:fixed;left:12px;top:12px;background:#1d2a24cc;padding:8px 12px;border-radius:4px;font-size:15px;max-width:calc(100% - 24px)}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="v" aria-label="3D view of the kitchen and utility room"></canvas>
+<div id="hint">Drag to look around. Use the pad to walk.</div>
+<div id="pad" aria-hidden="true"><b></b></div>
+<div id="bar"><div class="row" id="views"></div><div class="row" id="cols"></div></div>
+<div id="load"><h1>Shaker kitchen walkthrough</h1><p id="msg">Loading the model</p></div>
+<script type="module">
+const $=i=>document.getElementById(i);
+try{
+const T=await import('three');
+const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
+const res=await fetch('model.json'); if(!res.ok) throw Error('model '+res.status);
+const rd=res.body.getReader(),ch=[];let got=0;
+for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('msg').textContent='Loading the model, '+(got/1e6).toFixed(1)+' MB'}
+const model=JSON.parse(await new Blob(ch).text());
+
+// ---- drawn textures, sized in metres
+const rnd=(s=>()=>(s=s*16807%2147483647)/2147483647)(7);
+const tex=(w,h,mw,mh,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1/mw,1/mh);t.anisotropy=8;return t};
+const grain=(g,x,y,w,h,n,dark)=>{g.save();g.beginPath();g.rect(x,y,w,h);g.clip();for(let i=0;i<n;i++){const yy=y+rnd()*h,a=rnd()*.13+.03;g.strokeStyle=`rgba(${dark},${a})`;g.lineWidth=.5+rnd()*2;g.beginPath();g.moveTo(x,yy);const d=(rnd()-.5)*8;g.bezierCurveTo(x+w*.3,yy+d,x+w*.6,yy-d,x+w,yy+(rnd()-.5)*5);g.stroke()}g.restore()};
+const wood=tex(1024,512,1.6,.8,(g,w,h)=>{g.fillStyle='#c79d6b';g.fillRect(0,0,w,h);for(let i=0;i<8;i++){g.fillStyle=`rgba(${rnd()>.5?'255,225,180':'110,70,30'},${rnd()*.12})`;g.fillRect(0,i*64,w,64);grain(g,0,i*64,w,64,34,'95,58,25')}});
+const floor=tex(2048,1024,3.6,1.8,(g,w,h)=>{const n=10,ph=h/n;for(let r=0;r<n;r++){const o=((r*.37)%1)*w/2;for(let k=-1;k<3;k++){const x=k*w/2+o;for(const X of[x]){const l=rnd()*16-8;g.fillStyle=`hsl(${30+rnd()*4},${40+rnd()*6}%,${60+l*.8}%)`;g.fillRect(X,r*ph,w/2,ph);grain(g,X,r*ph,w/2,ph,40,'95,58,25');g.fillStyle='#5a3e25';g.fillRect(X,r*ph,2,ph)}}g.fillStyle='#5a3e25';g.fillRect(0,r*ph,w,2)}});
+const tile=tex(1024,1024,.8,.524,(g,w,h)=>{g.fillStyle='#cfc8b8';g.fillRect(0,0,w,h);const tw=w/4,th=h/8;for(let r=0;r<8;r++)for(let k=-1;k<4;k++){const x=k*tw+(r%2?tw/2:0),l=88+rnd()*6;const gr=g.createLinearGradient(x,r*th,x+tw,r*th+th);gr.addColorStop(0,`hsl(42,26%,${l}%)`);gr.addColorStop(1,`hsl(42,24%,${l-3}%)`);g.fillStyle=gr;g.fillRect(x+2,r*th+2,tw-4,th-4);if(k==3&&r%2){g.fillRect(-tw/2+2,r*th+2,tw-4,th-4)}}});
+const slate=tex(1024,1024,1.2,.8,(g,w,h)=>{g.fillStyle='#8e887c';g.fillRect(0,0,w,h);for(let r=0;r<2;r++)for(let k=-1;k<2;k++){const x=k*w/2+(r?w/4:0);g.fillStyle=`hsl(40,10%,${66+rnd()*6}%)`;g.fillRect(x+3,r*h/2+3,w/2-6,h/2-6)}for(let i=0;i<2600;i++){g.fillStyle=`rgba(${rnd()>.5?'255,255,250':'70,65,55'},${rnd()*.07})`;g.beginPath();g.arc(rnd()*w,rnd()*h,rnd()*9,0,7);g.fill()}});
+const stone=v=>tex(1024,1024,1.5,1.5,(g,w,h)=>{g.fillStyle=v[0];g.fillRect(0,0,w,h);for(let i=0;i<v[2];i++){let x=rnd()*w,y=rnd()*h,a=rnd()*6.3;g.strokeStyle=v[1];g.globalAlpha=.1+rnd()*.3;g.lineWidth=.6+rnd()*2;g.beginPath();g.moveTo(x,y);for(let k=0;k<26;k++){a+=(rnd()-.5)*.8;x+=Math.cos(a)*16;y+=Math.sin(a)*16;g.lineTo(x,y)}g.stroke()}g.globalAlpha=1});
+const M={floor:{map:floor,uv:(x,y,z)=>[y,x]},oakx:{map:wood},oakz:{map:wood,rot:1},tile:{map:tile},tileu:{map:tile},slate:{map:slate},quartz:{map:stone(['#f1eee7','#b3aa9a',30])}};
+
+const R=new T.WebGLRenderer({canvas:$('v'),antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));R.toneMapping=T.NeutralToneMapping;R.toneMappingExposure=.74;
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+const S=new T.Scene(),SKY=new T.Color('#dbe6ea'),CUT=new T.Color('#1d2a24');S.background=SKY;S.fog=new T.Fog('#d3dfe2',14,75);
+const pm=new T.PMREMGenerator(R);S.environment=pm.fromScene(new RoomEnvironment(),.04).texture;S.environmentIntensity=.85;
+const mats={},sets={top:new T.Group(),ext:new T.Group(),main:new T.Group()};
+for(const k in sets)S.add(sets[k]);
+for(const m of model){
+  const buf=Uint8Array.from(atob(m.b),c=>c.charCodeAt(0)).buffer;m.b=0;
+  const P=new Float32Array(buf,0,m.v*3),N=new Int8Array(buf,m.v*12,m.v*4),I=new Uint32Array(buf.slice(m.v*16));
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));
+  g.setAttribute('normal',new T.InterleavedBufferAttribute(new T.InterleavedBuffer(N,4),3,0,true));g.setIndex(new T.BufferAttribute(I,1));
+  const d=M[m.m];
+  if(d){const U=new Float32Array(m.v*2);for(let i=0;i<m.v;i++){const x=P[i*3],z=P[i*3+1],y=-P[i*3+2],a=Math.abs(N[i*4]),b=Math.abs(N[i*4+1]),c=Math.abs(N[i*4+2]);
+    let q=d.uv?d.uv(x,y,z):b>=a&&b>=c?[x,y]:a>c?[y,z]:[x,z];if(d.rot)q=[q[1],q[0]];U[i*2]=q[0];U[i*2+1]=q[1]}g.setAttribute('uv',new T.BufferAttribute(U,2))}
+  let mt=mats[m.m];
+  if(!mt){
+    if(m.m=='gl')mt=new T.MeshStandardMaterial({color:'#dfeaf0',transparent:true,opacity:.1,roughness:.05,depthWrite:false});
+    else if(m.m=='glow'||m.m=='sunp')mt=new T.MeshBasicMaterial({color:m.m=='glow'?'#fff1dc':'#ffffff',toneMapped:false});
+    else mt=new T.MeshStandardMaterial({color:d?0xffffff:new T.Color(...m.c),map:d?d.map:null,roughness:Math.max(m.r,.16),metalness:m.me});
+    mats[m.m]=mt}
+  const o=new T.Mesh(g,mt),lit=['gl','glow','sunp'].includes(m.m);o.castShadow=!lit&&m.l!='ext'&&m.m!='ceil';o.receiveShadow=!lit;sets[m.l].add(o);
+}
+// daylight from above gives soft contact shadows; a low sun comes through the glass
+S.add(new T.HemisphereLight('#f8f8f6','#cdbba4',1.9));
+const lamp=(x,y,z,i,s)=>{const l=new T.DirectionalLight('#fff3e2',i);l.position.set(x,y,z);l.target.position.set(-.2,0,-1.2);S.add(l,l.target);l.castShadow=true;const c=l.shadow.camera;c.left=c.bottom=-5;c.right=c.top=5;c.near=1;c.far=20;l.shadow.mapSize.set(s,s);l.shadow.bias=-.0004;l.shadow.normalBias=.012;l.shadow.radius=6;return l};
+const topL=lamp(.5,9,-.4,.55,2048);
+for(const y of[.5,1.545,2.59,3.62]){const p=new T.PointLight('#ffe2b8',.28,4,1.8);p.position.set(1.45,2.2,-y);S.add(p)}
+const su=new T.PointLight('#f4f8ff',1.1,4.5,1.6);su.position.set(-1.57,2.1,-.6);S.add(su);
+
+const cam=new T.PerspectiveCamera(62,1,.03,140);
+// plan coordinates: x east, y north, yaw 0 = north, positive = towards east
+const V=[['Whole layout',null],['From dining',1.45,-.15,2,-4],['Sink',2.05,2.0,-42,-8],['Hob',.95,2.3,52,-6],['Ovens',.95,2.6,140,-6],['Fridge',.98,1.9,128,-8],['Garden doors',1.5,2.0,0,-5],['Back to dining',1.35,4.1,180,-6],['Utility',-2.95,.3,78,-7],['Laundry',-1.3,.2,58,-6],['Boot storage',-.1,.35,-94,-6]];
+let mode='walk',yaw=0,pit=0,pos=[1.45,-.15],orb={a:.5,e:1.02,d:11},dirty=true,mv=[0,0],keys={};
+const OK=[[.8,1.9,2.18,4.15],[.92,-.2,1.98,1.95],[.85,-.7,2.15,0],[-.4,-1.05,2.85,-.5],[-.4,-3.1,.4,-.5],[-.4,-.6,.06,.2],[-3.2,.1,.08,.62]];
+const free=(x,y)=>OK.some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
+const setTop=v=>{sets.top.visible=v;sets.ext.visible=v;S.background=v?SKY:CUT;S.fog.far=v?75:900;$('pad').hidden=!v;R.shadowMap.needsUpdate=true};
+function go(i){const v=V[i];[...$('views').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));
+  if(v[1]===null){mode='orbit';orb={a:.3,e:1.1,d:11}}else{mode='walk';pos=[v[1],v[2]];yaw=v[3]*Math.PI/180;pit=v[4]*Math.PI/180}
+  setTop(mode=='walk');$('hint').textContent=mode=='walk'?'Drag to look around. Use the pad to walk.':'Drag to turn. Pinch or scroll to zoom.';dirty=true}
+V.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[0];b.onclick=()=>go(i);$('views').append(b)});
+const lab=t=>{const s=document.createElement('span');s.className='lab';s.textContent=t;$('cols').append(s)};
+const sw=(set,list,fn)=>list.forEach((c,i)=>{const b=document.createElement('button');b.className='sw';b.dataset.s=set;const d=document.createElement('i');d.style.background=c[1];b.append(d,c[0]);b.setAttribute('aria-pressed',i==0);b.onclick=()=>{document.querySelectorAll(`[data-s=${set}]`).forEach(x=>x.setAttribute('aria-pressed',x==b));fn(c);dirty=true};$('cols').append(b)});
+lab('Cabinets');sw('cab',[['Sage','#6f7f6c'],['Navy','#2f4058'],['Heather','#7c7480'],['Clay','#a5745c'],['Graphite','#45494c'],['Cream','#e9e4d8']],c=>mats.green.color.set(c[1]));
+lab('Worktop');sw('top',[['Pale quartz','#f1eee7'],['Oak','#c79d6b'],['Dark stone','#3a3d3f']],c=>{const m=mats.quartz;m.map=c[0]=='Oak'?wood:c[0]=='Dark stone'?(M.dark||=stone(['#3a3d3f','#8b8f90',26])):M.quartz.map;m.needsUpdate=true});
+
+const size=()=>{const h=innerHeight-$('bar').offsetHeight;R.setSize(innerWidth,h,false);$('v').style.height=h+'px';cam.aspect=innerWidth/h;
+  cam.userData.v=cam.aspect<1?78:60;$('pad').style.bottom=$('bar').offsetHeight+16+'px';dirty=true};
+addEventListener('resize',size);
+const pts=new Map();let pinch=0;const cv=$('v');
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0};
+cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};
+cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;
+  if(pts.size>1){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){if(mode=='orbit')zoom(pinch/d);else step((d-pinch)*.006,0)}pinch=d}
+  else if(mode=='orbit'){orb.a-=dx*.006;orb.e=Math.min(1.5,Math.max(.45,orb.e+dy*.005))}
+  else{yaw-=dx*.0045;pit=Math.max(-1.2,Math.min(1.2,pit+dy*.0045))}dirty=true};
+const zoom=k=>{orb.d=Math.max(3.5,Math.min(16,orb.d*k));dirty=true};
+cv.addEventListener('wheel',e=>{e.preventDefault();mode=='orbit'?zoom(1+e.deltaY*.001):step(-e.deltaY*.002,0)},{passive:false});
+function step(f,s){const x=pos[0]+Math.sin(yaw)*f+Math.cos(yaw)*s,y=pos[1]+Math.cos(yaw)*f-Math.sin(yaw)*s;
+  if(free(x,y))pos=[x,y];else if(free(x,pos[1]))pos=[x,pos[1]];else if(free(pos[0],y))pos=[pos[0],y];dirty=true}
+const pad=$('pad'),kn=pad.firstElementChild;let pid=null;
+const pm2=e=>{const r=pad.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}mv=[-y,x];kn.style.transform=`translate(${x*32}px,${y*32}px)`};
+pad.onpointerdown=e=>{pid=e.pointerId;pad.setPointerCapture(pid);pm2(e)};pad.onpointermove=e=>{if(e.pointerId===pid)pm2(e)};
+pad.onpointerup=pad.onpointercancel=()=>{pid=null;mv=[0,0];kn.style.transform=''};
+const K={ArrowUp:[1,0],w:[1,0],ArrowDown:[-1,0],s:[-1,0],a:[0,-1],d:[0,1],ArrowLeft:[0,0,-1],ArrowRight:[0,0,1]};
+addEventListener('keydown',e=>{if(K[e.key]){keys[e.key]=1;e.preventDefault()}});addEventListener('keyup',e=>delete keys[e.key]);addEventListener('blur',()=>keys={});
+function draw(){
+  if(mode=='walk'){const ey=1.55;cam.fov=cam.userData.v;cam.position.set(pos[0],ey,-pos[1]);cam.lookAt(pos[0]+Math.sin(yaw)*Math.cos(pit),ey+Math.sin(pit),-pos[1]-Math.cos(yaw)*Math.cos(pit))}
+  else{cam.fov=45;const d=orb.d*(cam.aspect<1?Math.min(2.4,1.05/cam.aspect):1.2),c=Math.cos(orb.e);cam.position.set(-.2+Math.sin(orb.a)*c*d,Math.sin(orb.e)*d,-1.7+Math.cos(orb.a)*c*d);cam.lookAt(-.2,.4,-1.7)}
+  cam.updateProjectionMatrix();R.render(S,cam)}
+let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
+  if(mode=='walk'){let f=mv[0],s=mv[1],r=0;for(const k in keys){f+=K[k][0];s+=K[k][1];r+=K[k][2]||0}if(f||s)step(f*dt*1.5,s*dt*1.5);if(r){yaw+=r*dt*1.6;dirty=true}}
+  if(dirty){dirty=false;draw()}if(!self.STOP)requestAnimationFrame(loop)}
+size();go(1);$('load').hidden=true;self.view={go,draw,step,get pos(){return pos}};requestAnimationFrame(loop);
+}catch(e){console.error(e);$('load').hidden=false;$('msg').textContent='The 3D view could not start on this device ('+e.message+'). Try reloading, or open it in another browser.'}
+</script></body></html>
