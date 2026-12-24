@@ -105,7 +105,7 @@ const O={
  cab:{n:'Lower and tall cabinets',c:1,o:PAINT},
  wallc:{n:'Upper cabinets',c:1,o:[['match','Match lower'],...PAINT]},
  utilc:{n:'Utility cabinets',c:1,o:[['match','Match lower'],...PAINT]},
- wallp:{n:'Walls',c:1,o:[['warm','Warm white','#efebe2'],['bright','Bright white','#f8f8f6'],['stone','Stone','#d9d2c3'],['sage','Pale sage','#cfd6c8'],['blue','Pale blue','#cbd6dc'],['pink','Plaster pink','#e2c9bb'],['yellow','Butter','#eee0b8'],['grey','Pale grey','#d5d6d4'],['deep','Deep green','#4f6054'],['plaster','Warm plaster','#cfb6a7'],['clay','Pink clay','#c0a091']]},
+ wallp:{n:'Wall colour',c:1,o:[['warm','Warm white','#efebe2'],['bright','Bright white','#f8f8f6'],['stone','Stone','#d9d2c3'],['sage','Pale sage','#cfd6c8'],['blue','Pale blue','#cbd6dc'],['pink','Plaster pink','#e2c9bb'],['yellow','Butter','#eee0b8'],['grey','Pale grey','#d5d6d4'],['deep','Deep green','#4f6054'],['plaster','Warm plaster','#cfb6a7'],['clay','Pink clay','#c0a091']]},
  top:{n:'Quartz worktop, upstand and backsplash',skip:['oak','walnut'],o:list(W_)},
  utop:{n:'Utility worktop',o:list(W_)},
  splash:{n:'Wall above the upstand',v:3,skip:['paint'],o:list(TL)},
@@ -120,8 +120,8 @@ const O={
  oakf:{n:'Oak glass doors',v:3,o:[['clear','Clear oil','#c79d6b'],['golden','Golden oil','#b9813f'],['dark','Dark oil','#6f4c30']]},
  upst:{n:'Quartz behind the worktop',v:3,o:[['low','Low upstand, panel behind hob'],['hob','Full height, hob wall'],['both','Full height, both walls']]}
 };
-const CATS=[['Styles'],['Layout','tall','units','fronts','wall','side','laundry'],['Cabinet colours','cab','wallc','utilc','oakf'],['Doors and handles','door','handle','metal'],['Worktops','top','upst','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Walls and lights','wallp','ceil','light','lamps'],['Fridge','fridge'],['Save and about']];
-const D={tall:'american',units:'fit',fronts:'2',wall:'cupboards',side:'clear',laundry:'open',door:'classic',handle:'cup',metal:'brass',cab:'sage',wallc:'cream',utilc:'cream',wallp:'warm',top:'quartz',utop:'quartz',splash:'upstand',floor:'oak',ufloor:'stone',sink:'belfast',hood:'none',fridge:'steel',light:'globe',ceil:'white',lamps:'none',oakf:'clear',upst:'low'};
+const CATS=[['Styles'],['Layout','tall','units','fronts','wall','side','laundry'],['Cabinet colours','cab','wallc','utilc','oakf'],['Doors and handles','door','handle','metal'],['Worktops','top','upst','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Wall colour and lights','wallp','ceil','light','lamps'],['Fridge','fridge'],['Save and about']];
+const D={tall:'american',units:'fit',fronts:'2',wall:'cupboards',side:'clear',laundry:'open',door:'classic',handle:'cup',metal:'brass',cab:'sage',wallc:'cream',utilc:'cream',wallp:'warm',top:'quartz',utop:'quartz',splash:'upstand',floor:'oak',ufloor:'stone',sink:'belfast',hood:'none',fridge:'steel',light:'globe',ceil:'white',lamps:'none',oakf:'clear',upst:'hob'};
 // styles change the look and leave the layout alone
 const LOOK={...D};['tall','units','fronts','side','laundry','upst'].forEach(k=>delete LOOK[k]);
 const RED={wallc:'match',metal:'brass',splash:'upstand',ceil:'match',lamps:'wall',wall:'oak'};
@@ -246,12 +246,13 @@ function facts(k){
   const v=s[k],o=O[k].o.find(o=>o[0]==v);return O[k].n+': '+(o?o[1]:'your colour '+v)}
 const KEYS=Object.keys(O);
 const code=x=>'k2-'+KEYS.map(k=>x[k][0]=='#'?'x'+x[k].slice(1):O[k].o.findIndex(o=>o[0]==x[k])).join('-');
-function decode(t){const p=(t||'').replace(/^.*#/,'').trim().split('-');if(p.shift()!='k2')return null;const x={...D};
+function decode(t){const p=(t||'').replace(/^.*#/,'').trim().split('-');if(p.shift()!='k2')return null;const x={...D,upst:'low'}; // links made before this choice existed had the low upstand
+ 
   KEYS.forEach((k,i)=>{const c=p[i];if(c===undefined)return;if(/^x[0-9a-f]{6}$/i.test(c)&&O[k].c)x[k]='#'+c.slice(1).toLowerCase();else if(/^\d+$/.test(c)&&O[k].o[+c])x[k]=O[k].o[+c][0]});return x}
 const HOME=/(^|\.)angusmcb\.(com|github\.io)$/.test(location.hostname)?location.origin+location.pathname:'https://angusmcb.com/kitchen/';
 let saved=[];try{saved=JSON.parse(localStorage.getItem('kitchen-designs'))||[]}catch{}
 if(!Array.isArray(saved))saved=[];saved=saved.filter(x=>x&&typeof x.n=='string'&&decode(x.c));
-const keep=()=>{try{localStorage.setItem('kitchen-designs',JSON.stringify(saved));localStorage.setItem('kitchen-last',code(s));return true}catch{return false}};
+const keep=()=>{try{localStorage.setItem('kitchen-designs',JSON.stringify(saved));localStorage.setItem('kitchen-last-2',code(s));return true}catch{return false}};
 function change(n,note){const c=code(n);if(c!=code(s)){past.push(s);if(past.length>60)past.shift()}s=n;$('undo').disabled=!past.length;apply();
   if(mode=='walk'&&!free(...pos))pos=[1.45,Math.max(-.1,Math.min(4,pos[1]))];
   keep();try{history.replaceState(null,'','#'+c)}catch{}menu(true);if(note)say(note)}
@@ -275,9 +276,14 @@ function menu(stay){const box=$('opts'),x=box.scrollLeft,out=[],[name,...ks]=CAT
     out.push(lab('About'),lnk('Design notes','https://angusmcb.com/kitchen/notes.html'),lnk('Source code','https://github.com/angusmcb/angusmcb.github.io/tree/main/kitchen'));
     out.push(lab('Start again'),mk('Reset everything',null,()=>change({...START},'Back to the starting design. Tap Undo to go back.')))}
   else for(const k of ks){if(ks.length>1||k=='splash')out.push(lab(O[k].n));
-    if(O[k].c){const w=document.createElement('label'),i=document.createElement('input');w.className='pick';w.dataset.on=s[k][0]=='#';i.type='color';i.id='pick-'+k;i.value=s[k]=='match'?hex('cab',s.cab):hex(k,s[k]);i.setAttribute('aria-label',O[k].n+', any colour');i.onchange=()=>pick(k,i.value.toLowerCase());w.append('Any colour',i);O[k].pick=w}
-    for(const[v,t,c]of O[k].o)if(!O[k].skip?.includes(v)||s[k]==v)out.push(mk(t,s[k]==v,()=>pick(k,v),c));if(O[k].c)out.push(O[k].pick)}
-  box.replaceChildren(...out);box.scrollLeft=x;if(!stay){const on=box.querySelector('[aria-pressed=true]');box.scrollLeft=on&&cat?Math.max(0,on.offsetLeft-90):0}}
+    if(O[k].c){const w=document.createElement('label'),i=document.createElement('input'),d=document.createElement('i'),own=s[k][0]=='#';let before=null;
+      w.className='pick sw';w.dataset.on=own;i.type='color';i.id='pick-'+k;i.value=s[k]=='match'?hex('cab',s.cab):hex(k,s[k]);i.setAttribute('aria-label',O[k].n+', pick any colour');
+      d.style.background=own?s[k]:'conic-gradient(#d33,#db3,#3a4,#3ad,#54c,#d4a,#d33)';
+      i.oninput=()=>{before||=s;s={...s,[k]:i.value.toLowerCase()};d.style.background=i.value;apply()}; // live preview while the picker is open
+      i.onchange=()=>{const v=i.value.toLowerCase();if(before){s=before;before=null}pick(k,v)};
+      w.append(d,'Pick any colour',i);out.push(w)}
+    for(const[v,t,c]of O[k].o)if(!O[k].skip?.includes(v)||s[k]==v)out.push(mk(t,s[k]==v,()=>pick(k,v),c))}
+  box.replaceChildren(...out);box.scrollLeft=x;if(!stay){const on=box.querySelector('[aria-pressed=true]');box.scrollLeft=on&&cat&&!O[ks[0]]?.c?Math.max(0,on.offsetLeft-90):0}}
 CATS.forEach((c,i)=>$('cats').append(mk(c[0],i==0,()=>{cat=i;press($('cats'),i);menu()})));
 document.querySelectorAll('.row').forEach(r=>r.addEventListener('wheel',e=>{if(!e.deltaX){r.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false}));
 $('hide').onclick=()=>{const h=!$('bar').hidden;$('bar').hidden=h;$('hide').textContent=h?'Options':'Hide';$('hide').setAttribute('aria-expanded',!h);size()};
@@ -308,7 +314,7 @@ function draw(){
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   if(mode=='walk'){let f=mv[0],s=mv[1],r=0;for(const k in keys){f+=K[k][0];s+=K[k][1];r+=K[k][2]||0}if(f||s)step(f*dt*1.5,s*dt*1.5);if(r){yaw+=r*dt*1.6;dirty=true}}
   if(dirty){dirty=false;draw()}if(!self.STOP)requestAnimationFrame(loop)}
-let first=decode(location.hash);if(!first)try{first=decode(localStorage.getItem('kitchen-last'))}catch{}
+let first=decode(location.hash);if(!first)try{first=decode(localStorage.getItem('kitchen-last-2'));if(!first){first=decode(localStorage.getItem('kitchen-last'));if(first)first.upst='hob'}}catch{}
 if(first)s=first;apply();menu();size();go(1);addEventListener('hashchange',()=>{const n=decode(location.hash);if(n&&code(n)!=code(s))change(n,'Shared design opened')});$('load').hidden=true;self.view={go,unitText,unitList,START,draw,step,change,pick,ST,O,D,LOOK,code,decode,get s(){return s},get pos(){return pos},info:R.info};requestAnimationFrame(loop);
 }catch(e){console.error(e);$('load').hidden=false;$('msg').textContent='The 3D view could not start on this device ('+e.message+'). Try reloading, or open it in another browser.'}
 </script></body></html>

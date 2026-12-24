@@ -8,10 +8,10 @@ What has been decided for this shaker kitchen and utility room, why, and what is
 
 ## The design now
 
-[Open this exact design](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-0) or [the version with full-height quartz on the hob wall](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-1).
+[Open this exact design](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-1). There is also [a version with a low upstand](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-0).
 
-![Hob wall with crimson units, long shelf, brass lamps and oak glass cabinet in the corner](images/hob-low-upstand.jpg)
-![The same wall with quartz at one height all the way along](images/hob-full-height-quartz.jpg)
+![Hob wall with crimson units, full-height quartz, long shelf, brass lamps and oak glass cabinet in the corner](images/hob-full-height-quartz.jpg)
+![The same wall with a low upstand and a taller panel behind the hob](images/hob-low-upstand.jpg)
 ![Sink under the window, with garden doors to the right](images/sink.jpg)
 ![Ovens, American fridge freezer and pull-out larder](images/ovens-fridge-larder.jpg)
 ![Looking from the dining room to the garden doors](images/from-dining.jpg)
@@ -50,7 +50,7 @@ What the owner asked for:
 - **No slim larder on the radiator wall.** It was tried and removed to keep that end open.
 - **Drawer units with two fronts and a hidden internal drawer.**
 - **All units from the DIY Kitchens catalogue.** This replaced earlier made-to-measure widths.
-- **Quartz upstands and a quartz panel behind the hob**, with the option of one height all the way along.
+- **Quartz at one height all along the hob wall**, 600 mm up to the long shelf and 500 mm under the glass cabinet. The sink wall has a 100 mm upstand. The first idea was a low upstand with a taller panel behind the hob, and that is still an option.
 - **Self-venting hob: AEG 6000 SaphirMatt 70 cm.** Model TCH74B01FZ is assumed from the owner's description. There is no cooker hood.
 - **Oak and reeded glass doors** on the cabinet to the left of the hob, in the corner.
 - **Look based on two reference kitchens** (below): deep red, plaster pink and brass.
@@ -81,5 +81,5 @@ Reference photos belong to the people who took them, so they are linked and desc
 - Confirm the hob model and choose the fridge. Its 730 mm depth is a typical figure.
 - The sink wall has only 15 mm to spare. Measure after plastering. The 150 mm towel rail unit can become a filler.
 - Ask the Etsy seller for doors 895 x 397 mm, and about hinges. The cabinet side facing the hob needs an oak panel.
-- Not chosen yet: DIY Kitchens door range and paint colour, quartz, sink style, handles, floor, and low or full-height quartz. The site shows one option for each.
+- Not chosen yet: DIY Kitchens door range and paint colour, quartz, sink style, handles, floor and wall colour. The site shows one option for each.
 - Colours on screen are approximate.
