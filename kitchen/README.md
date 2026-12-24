@@ -33,6 +33,7 @@ Then commit `index.html`, `kitchen-model.json` and `kitchen.blend` together. Pus
 All cabinets are DIY Kitchens sizes. `RUN` and `unitList` in `index.html` hold the widths and codes, and must match the table near the end of the hob side section in `build_model.py`.
 
 - Hob side, default: 1000 mm fridge bay (910 mm fridge, TB1036-1 top box), end panel, 300 mm pull-out larder, 600 mm oven and microwave housing, end panel, then 800, 800 (hob) and 800 mm, 25 mm filler.
+- Hob: AEG TCH74B01FZ, 710 x 520 mm, 225 mm deep below the worktop, 220 mm air outlet, set for ducting outside.
 - The hob unit has doors, not drawers: DIY Kitchens say most venting hobs don't work above drawers.
 - Sink side: 15 mm filler, 400 bins, 600 dishwasher, 800 sink, 150 towel rail, 600 drawers. That fills the wall with only 15 mm to spare.
 - Utility: 600 broom unit, 600 drawers, 600 sink, two 600 bases, then washer and dryer stacked between end panels with a 600 top box.
@@ -43,5 +44,5 @@ All cabinets are DIY Kitchens sizes. `RUN` and `unitList` in `index.html` hold t
 
 - The utility was scaled from the plan and its 2.4 m ceiling is assumed. Measure both.
 - The fridge depth (730 mm plus handles) is a typical figure, not from a chosen model.
-- The architect's notes call for a wall or ceiling extract fan of 60 litres a second in the kitchen. Confirm the venting hob meets this.
+- The architect's notes call for a wall or ceiling extract fan of 60 litres a second in the kitchen. The AEG hob is rated above this at every speed when ducted. Recirculating wouldn't extract to outside. Confirm with the architect.
 - The hob position differs from the architect's plan, and the oven needs its own supply in the tower.

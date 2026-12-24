@@ -236,6 +236,7 @@ def american():
         cyl(E.p(q,.77,.62),E.p(q,.77,1.52),.011,STEEL,16)
         for z in(.66,1.48): cyl(E.p(q,.73,z),E.p(q,.77,z),.008,STEEL,12)
     E.b(.645,.865,.728,.733,1.02,1.40,BLACK,.004);E.b(.670,.840,.7325,.7345,1.05,1.24,FRD,.003);E.b(.660,.850,.733,.745,1.035,1.05,STEEL,.002)
+HOB=mat('hob','17181A',.62)
 FRUIT=[mat('ap%d'%i,c,.35) for i,c in enumerate(('A5452F','8C9A45','B0562F'))]
 def larder(u0,u1):
     E.front(u0,u1,.15,.87,.58,GREEN,'krt');E.front(u0,u1,.87,2.30,.58,GREEN,'br1.15')
@@ -262,14 +263,15 @@ def hobrun(st,L,M,R,doors):
         with tag(units='fit'): E.base(st,a,'d3',GREEN);E.base(b,e,'d3',GREEN)
         with tag(units='cupboards'): E.base(st,a,'2',GREEN);E.base(b,e,'2',GREEN)
     else: E.base(st,a,'d3',GREEN);E.base(b,e,'d3',GREEN)
-    # 80 cm venting induction hob
-    E.b(HB-.40,HB+.40,.055,.577,.91,.916,BLACK,.002)
-    E.b(HB-.055,HB+.055,.17,.46,.916,.919,RING,.002)
-    for i in range(9): E.b(HB-.045,HB+.045,.19+i*.029,.20+i*.029,.919,.9205,BLACK,0)
-    for u,d,r in((HB-.22,.19,.085),(HB-.22,.43,.095),(HB+.22,.19,.095),(HB+.22,.43,.085)):
+    # AEG 6000 SaphirMatt extractor hob TCH74B01FZ: 710 x 520, matt black. Left zones 210 mm, right 180 rear and 145 front
+    E.b(HB-.355,HB+.355,.06,.58,.91,.916,HOB,.002)
+    E.b(HB-.05,HB+.05,.18,.44,.916,.918,HOB,.002)
+    for i in range(8): E.b(HB-.042,HB+.042,.197+i*.029,.207+i*.029,.918,.9195,BLACK,0)
+    for u,d,r in((HB+.205,.19,.105),(HB+.205,.42,.105),(HB-.205,.19,.09),(HB-.205,.42,.0725)):
         p=E.p(u,d,.9165); tube([(p[0]+r,p[1],p[2]),(p[0],p[1]+r,p[2]),(p[0]-r,p[1],p[2]),(p[0],p[1]-r,p[2])],.0009,RING,True)
+    for i in range(7): E.b(HB-.15+i*.05-.006,HB-.15+i*.05+.006,.555,.561,.9155,.9168,RING,0)
     # pan, boards, jars, fruit, sockets
-    p=E.p(HB-.22,.19,.918); lathe(p[0],p[1],p[2],[(.085,0),(.09,.01),(.09,.10),(.095,.103)],PAN,28); lathe(p[0],p[1],p[2]+.103,[(.095,0),(.08,.02),(.02,.03),(.02,.05)],PAN,28)
+    p=E.p(HB-.205,.19,.918); lathe(p[0],p[1],p[2],[(.085,0),(.09,.01),(.09,.10),(.095,.103)],PAN,28); lathe(p[0],p[1],p[2]+.103,[(.095,0),(.08,.02),(.02,.03),(.02,.05)],PAN,28)
     cyl(E.p(st+.19,.05,1.065),E.p(st+.19,.067,1.067),.155,OAKZ,48);E.b(st+.31,st+.50,.055,.071,.91,1.24,OAKZ,.006)
     E.b(a-.158,a-.012,.0,.02,1.10,1.186,WHITE);E.b(e-.158,e-.012,.0,.02,1.10,1.186,WHITE)
     if R>.7:

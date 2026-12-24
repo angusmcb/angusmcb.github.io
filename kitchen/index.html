@@ -48,7 +48,7 @@ const $=i=>document.getElementById(i);
 try{
 const T=await import('three');
 const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
-const res=await fetch('kitchen-model.json'+(/angusmcb/.test(location.hostname)?'?v=5':''))/* raise v whenever the model changes, so phones fetch the new one */; if(!res.ok) throw Error('model '+res.status);
+const res=await fetch('kitchen-model.json'+(/angusmcb/.test(location.hostname)?'?v=6':''))/* raise v whenever the model changes, so phones fetch the new one */; if(!res.ok) throw Error('model '+res.status);
 const rd=res.body.getReader(),ch=[];let got=0;
 for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('msg').textContent='Loading the model, '+(got/1e6).toFixed(1)+' MB'}
 const model=JSON.parse(await new Blob(ch).text());
@@ -206,6 +206,7 @@ function unitList(){
   if(s.tall=='american')add(T,'POLDT3U','300 mm pull-out larder, 2150 high');else add(T,'TL6TU-1425','600 mm larder, 2150 high');
   add(T,'SOMHPDT','600 mm oven and microwave housing with drawers, 2150 high');add(T,'','Tall end panel beside the worktop');
   [0,2].forEach(i=>s.units=='cupboards'?hi(H,w[i]):dr(H,w[i]));add(H,{800:'FD8',900:'FD9'}[w[1]],w[1]+' mm highline base, under the hob');
+  add(H,'TCH74B01FZ','AEG 6000 SaphirMatt 70 cm extractor hob, plus ducting');
   if(s.wall=='cupboards'||s.wall=='shelf')wl(H,w[0]);if(s.wall=='cupboards')wl(H,w[2]);
   add(K,'FDB4-40GSH','400 mm pull-out bins');add(K,'','600 mm integrated dishwasher door');add(K,...(s.sink=='belfast'||s.sink=='fluted'?['BSB8','800 mm Belfast sink base']:['SBF8','800 mm sink base']));add(K,'FDPOTR15','150 mm pull-out towel rail');dr(K,600);
   if(s.side=='larder')add('Radiator wall','TL6T-30','600 mm larder, 300 deep, 2150 high');
