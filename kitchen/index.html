@@ -169,9 +169,10 @@ for(const m of model){
   o.userData.t=m.t?m.t.split('&').map(c=>{const[k,v]=c.split('=');return[k,v.split('|')]}):null;sets[m.l].add(o);meshes.push(o);
 }
 // the pines behind the garden: a crop of the owner's photo on a ring round the house, mirrored so the joins meet
-{const t=new T.TextureLoader().load('woodland.jpg',()=>{dirty=true});t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.repeat.x=-5;t.offset.x=.42;t.anisotropy=8;
- const g=new T.CylinderGeometry(32,32,17,90,1,true),o=new T.Mesh(g,new T.MeshBasicMaterial({map:t,side:T.BackSide,toneMapped:false,fog:false}));o.position.set(1.5,7.8,-4.7);o.rotation.y=Math.PI;o.name='trees';sets.ext.add(o)}
-mats.grass.map=tex(512,512,2.4,2.4,(g,W)=>{g.fillStyle='#7f9455';g.fillRect(0,0,W,W);for(let i=0;i<9000;i++){const x=rnd()*W,y=rnd()*W;g.strokeStyle=`hsla(${72+rnd()*26},${26+rnd()*22}%,${32+rnd()*26}%,.55)`;g.lineWidth=1+rnd();g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd()*6-3,y-3-rnd()*7);g.stroke()}});mats.grass.color.set('#b9b9a2');
+{const t=new T.TextureLoader().load('woodland.jpg'+(/angusmcb/.test(location.hostname)?'?v=2':''),()=>{dirty=true});t.colorSpace=T.SRGBColorSpace;t.wrapS=T.MirroredRepeatWrapping;t.repeat.x=-5;t.offset.x=3;t.anisotropy=8;
+ const g=new T.CylinderGeometry(32,32,17,90,1,true),o=new T.Mesh(g,new T.MeshBasicMaterial({map:t,side:T.BackSide,toneMapped:false,fog:false}));o.position.set(1.5,7.8,-4.7);o.rotation.y=.07; // turned a little so the big pine isn't hidden by the middle of the doors
+ o.renderOrder=-1;o.name='trees';sets.ext.add(o)}
+mats.grass.map=tex(512,512,2.4,2.4,(g,W)=>{g.fillStyle='#84905f';g.fillRect(0,0,W,W);for(let i=0;i<9000;i++){const x=rnd()*W,y=rnd()*W;g.strokeStyle=`hsla(${66+rnd()*26},${18+rnd()*20}%,${34+rnd()*24}%,.55)`;g.lineWidth=1+rnd();g.beginPath();g.moveTo(x,y);g.lineTo(x+rnd()*6-3,y-3-rnd()*7);g.stroke()}});mats.grass.color.set('#b9b9a2');
 const cache={},map=(kind,o,k)=>o[k][2]?cache[kind+k]||=o[k][2]():null;
 const paint=(name,mp,col,rough,metal)=>{const m=mats[name];if(!m)return;if(!!m.map!=!!mp)m.needsUpdate=true;m.map=mp;m.color.set(mp&&!col?'#ffffff':col||'#ffffff');if(rough!==undefined)m.roughness=rough;if(metal!==undefined)m.metalness=metal};
 for(const k of['oakx','oak','oakz'])paint(k,map('w',W_,'oak'));
