@@ -44,10 +44,10 @@ def tiles(n,sw,c1,c2,g,w,h,mort,r,offset,bs=.4,dist=.0015,grain=False):
     ln(M,no,0,R,0);M.node_tree.links.new(b.outputs[0],mx.inputs[6]);M.node_tree.links.new(R.outputs[0],mx.inputs[7]);M.node_tree.links.new(mx.outputs[2],P.inputs['Base Color'])
     iv=nd(M,'ShaderNodeMath',_operation='SUBTRACT');iv.inputs[0].default_value=1;ln(M,b,'Fac',iv,1);bump(M,iv,0,bs,dist);return M
 GREEN=mat('green','6F7F6C',.42); CREAM=mat('cream','E9E4D8',.42); WALL=mat('wall','EFEBE2',.9); CEIL=mat('ceil','F7F5F0',.95)
-CARC=mat('carc','D8D2C4',.6); BRASS=mat('brass','B08D55',.28,1); STEEL=mat('steel','B9BBBD',.25,1); CER=mat('cer','F6F4EF',.12,coat=.5)
+WALLU=mat('wallu','E9E4D8',.42); UTIL=mat('util','E9E4D8',.42); CARC=mat('carc','D8D2C4',.6); BRASS=mat('brass','B08D55',.28,1); STEEL=mat('steel','B9BBBD',.25,1); CER=mat('cer','F6F4EF',.12,coat=.5)
 BLACK=mat('blk','0B0C0E',.08,coat=.6); GREY=mat('upvc','4A4F54',.4); WHITE=mat('white','F2F2F0',.3); RING=mat('ring','55585C',.3)
 SKIRT=mat('sk','F3F0E9',.4); CONC=mat('conc','A8A6A0',.9); GLOW=mat('glow','FFE6C4',.5,emit=5); SUNP=mat('sunp','F4F8FF',.5,emit=9)
-OAK=wood('oak','C99F6C','9C7143','Y'); OAKX=wood('oakx','C99F6C','9C7143','X'); OAKZ=wood('oakz','C08F5A','8A6038','Z')
+OAK=wood('oak','C99F6C','9C7143','Y'); OAKX=wood('oakx','C99F6C','9C7143','X'); UTOP=wood('utop','C99F6C','9C7143','X'); OAKZ=wood('oakz','C08F5A','8A6038','Z')
 FLOOR=tiles('floor','YXZ','C7A276','AE8456','6B4E32',1.8,.18,.0016,.42,.37,.3,.001,True)
 SLATE=tiles('slate','XYZ','B9B3A6','A69F92','8E887C',.6,.4,.004,.5,.5,.5)
 TILE=tiles('tile','YZX','F2EEE4','E2DCCD','D2CCBF',.2,.0655,.0022,.12,.5,.6)
@@ -56,20 +56,27 @@ Q=mat('quartz','F0EDE6',.18); c=coord(Q); n=nd(Q,'ShaderNodeTexNoise',Scale=1.7,
 GL=bpy.data.materials.new('gl'); GL.use_nodes=True; t=GL.node_tree; t.nodes.clear(); o=t.nodes.new('ShaderNodeOutputMaterial'); x=t.nodes.new('ShaderNodeMixShader'); x.inputs[0].default_value=.07; tr=t.nodes.new('ShaderNodeBsdfTransparent'); g=t.nodes.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value=.02
 t.links.new(tr.outputs[0],x.inputs[1]);t.links.new(g.outputs[0],x.inputs[2]);t.links.new(x.outputs[0],o.inputs[0])
 LEAF=mat('leaf','4F6B3C',.5); GRASS=mat('grass','66744A',1); PINE=mat('pine','34462F',1); LINEN=mat('linen','CFC5B2',.95); POT=mat('pot','B9A58A',.8)
-groups={}; cur=['base']
+groups={}; cur=['base']; TG={}
+class tag:
+    '''with tag(sink='belfast'): ... marks everything built inside as belonging to that option. Use 'a|b' for either.'''
+    def __init__(s,**k): s.k=k
+    def __enter__(s): s.old=dict(TG); TG.update(s.k)
+    def __exit__(s,*a): TG.clear(); TG.update(s.old)
+DEFAULT=dict(tall='american',units='fit',fronts='2',door='classic',wall='cupboards',hood='mantel',sink='belfast',side='clear',handle='cup',light='globe',laundry='open')
 def add(ob,m,name=None):
     if m: ob.data.materials.append(m)
+    if TG: ob['tg']='&'.join(f'{k}={v}' for k,v in sorted(TG.items()))
     groups.setdefault(cur[0],[]).append(ob); return ob
 def box(x0,x1,y0,y1,z0,z1,m,bv=.0015):
     x0,x1=sorted((x0,x1));y0,y1=sorted((y0,y1));z0,z1=sorted((z0,z1))
     if m not in (WALL,CEIL,FLOOR,SLATE,GRASS):
-        J=lambda:random.uniform(.00004,.0004)
+        J=lambda:random.uniform(.0001,.0008)
         x0+=J();x1-=J();y0+=J();y1-=J();z0+=J();z1-=J()
         if x1<=x0 or y1<=y0 or z1<=z0: return
     me=bpy.data.meshes.new('b'); me.from_pydata([(x,y,z) for x in(x0,x1) for y in(y0,y1) for z in(z0,z1)],[],[(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)])
     ob=bpy.data.objects.new('b',me); C.objects.link(ob)
     if bv:
-        b=ob.modifiers.new('b','BEVEL'); b.width=min(bv,.3*min(x1-x0,y1-y0,z1-z0)); b.segments=2
+        b=ob.modifiers.new('b','BEVEL'); b.width=min(bv,.3*min(x1-x0,y1-y0,z1-z0)); b.segments=1
     return add(ob,m)
 def lathe(x,y,z,prof,m,seg=40):
     v=[];f=[]
@@ -80,8 +87,18 @@ def lathe(x,y,z,prof,m,seg=40):
     f.append(tuple(range(seg))[::-1]); 
     me=bpy.data.meshes.new('l'); me.from_pydata(v,[],f); me.shade_smooth(); ob=bpy.data.objects.new('l',me); C.objects.link(ob); return add(ob,m)
 def cyl(p,q,r,m,seg=32):
-    p,q=Vector(p),Vector(q); d=q-p; bpy.ops.mesh.primitive_cylinder_add(radius=r,depth=d.length,vertices=seg,location=(p+q)/2); ob=bpy.context.object; ob.rotation_euler=d.to_track_quat('Z','Y').to_euler(); ob.data.shade_smooth()
-    e=ob.modifiers.new('e','EDGE_SPLIT'); return add(ob,m)
+    p,q=Vector(p),Vector(q); w=(q-p).normalized(); u=w.orthogonal().normalized(); v=w.cross(u)
+    ring=[u*(r*math.cos(2*math.pi*i/seg))+v*(r*math.sin(2*math.pi*i/seg)) for i in range(seg)]
+    vs=[p+o for o in ring]+[q+o for o in ring]; vs+=vs   # caps get their own points so edges stay crisp
+    f=[(i,(i+1)%seg,seg+(i+1)%seg,seg+i) for i in range(seg)]+[tuple(range(3*seg-1,2*seg-1,-1)),tuple(range(3*seg,4*seg))]
+    me=bpy.data.meshes.new('c'); me.from_pydata(vs,[],f); me.shade_smooth(); ob=bpy.data.objects.new('c',me); C.objects.link(ob); return add(ob,m)
+def ball(x,y,z,r,m,seg=24,rot=None,scale=None):
+    n=seg//2; prof=[(r*math.sin(math.pi*i/n),-r*math.cos(math.pi*i/n)) for i in range(n+1)]
+    prof[0]=(r*.002,-r);prof[-1]=(r*.002,r)
+    ob=lathe(0,0,0,prof,m,seg); ob.location=(x,y,z)
+    if rot: ob.rotation_euler=rot
+    if scale: ob.scale=scale
+    return ob
 def tube(pts,r,m,cyc=False):
     cu=bpy.data.curves.new('c','CURVE'); cu.dimensions='3D'; cu.bevel_depth=r; cu.bevel_resolution=6; s=cu.splines.new('BEZIER'); s.bezier_points.add(len(pts)-1); s.use_cyclic_u=cyc
     for b,p in zip(s.bezier_points,pts): b.co=p; b.handle_left_type=b.handle_right_type='AUTO'
@@ -93,25 +110,44 @@ class Run:
         a,b=s.p(u0,d0,z0),s.p(u1,d1,z1); return box(a[0],b[0],a[1],b[1],z0,z1,m,bv)
     def front(s,u0,u1,z0,z1,d,m,h=None,rail=.075):
         g=.0015;u0+=g;u1-=g;z0+=g;z1-=g;t=.02
-        r=min(rail,(z1-z0)*.27)
-        s.b(u0,u0+rail,d,d+t,z0,z1,m);s.b(u1-rail,u1,d,d+t,z0,z1,m);s.b(u0+rail,u1-rail,d,d+t,z0,z0+r,m);s.b(u0+rail,u1-rail,d,d+t,z1-r,z1,m)
-        s.b(u0+rail,u1-rail,d,d+t-.009,z0+r,z1-r,m,0)
-        f=d+t; mu=(u0+u1)/2; mz=(z0+z1)/2
-        if h=='cupt': mz=z1-.0375
-        if h in('cup','cupt'): 
-            for k in ([mu] if u1-u0<.75 else [u0+(u1-u0)*.25,u0+(u1-u0)*.75]):
-                s.b(k-.048,k+.048,f,f+.026,mz+.012,mz+.017,BRASS,.002); s.b(k-.048,k+.048,f+.021,f+.026,mz-.014,mz+.017,BRASS,.002); s.b(k-.048,k-.044,f,f+.026,mz-.010,mz+.017,BRASS); s.b(k+.044,k+.048,f,f+.026,mz-.010,mz+.017,BRASS)
-        elif h and h[0]=='k':
-            ku=u0+rail/2 if h[1]=='l' else u1-rail/2; kz=z1-.06 if h[2]=='t' else z0+.06
-            cyl(s.p(ku,f,kz),s.p(ku,f+.018,kz),.006,BRASS); cyl(s.p(ku,f+.016,kz),s.p(ku,f+.028,kz),.0155,BRASS)
-        elif h and h[0]=='b':
-            ku=u0+rail/2 if h[1]=='l' else u1-rail/2; kz=float(h[2:])
-            cyl(s.p(ku,f+.032,kz-.16),s.p(ku,f+.032,kz+.16),.006,BRASS)
-            for q in(-.13,.13): cyl(s.p(ku,f,kz+q),s.p(ku,f+.032,kz+q),.005,BRASS)
+        def panel(rail):
+            r=min(rail,(z1-z0)*.27)
+            s.b(u0,u0+rail,d,d+t,z0,z1,m);s.b(u1-rail,u1,d,d+t,z0,z1,m);s.b(u0+rail,u1-rail,d,d+t,z0,z0+r,m);s.b(u0+rail,u1-rail,d,d+t,z1-r,z1,m)
+            s.b(u0+rail,u1-rail,d,d+t-.009,z0+r,z1-r,m,0)
+        if rail>=.1: panel(rail)
+        else:
+            with tag(door='classic'): panel(rail)
+            with tag(door='slim'): panel(.05)
+        if h: s.handle(h,u0,u1,z0,z1,d+t)
+    def handle(s,h,u0,u1,z0,z1,f):
+        def knob(u,z): cyl(s.p(u,f,z),s.p(u,f+.018,z),.006,BRASS,12); cyl(s.p(u,f+.016,z),s.p(u,f+.028,z),.0155,BRASS,20)
+        def vbar(u,z,L):
+            cyl(s.p(u,f+.032,z-L),s.p(u,f+.032,z+L),.006,BRASS,12)
+            for q in(-L*.8,L*.8): cyl(s.p(u,f,z+q),s.p(u,f+.032,z+q),.005,BRASS,10)
+        def hbar(u,z,L):
+            cyl(s.p(u-L,f+.032,z),s.p(u+L,f+.032,z),.006,BRASS,12)
+            for q in(-L*.8,L*.8): cyl(s.p(u+q,f,z),s.p(u+q,f+.032,z),.005,BRASS,10)
+        def cup(k,mz):
+            s.b(k-.048,k+.048,f,f+.026,mz+.012,mz+.017,BRASS,.002); s.b(k-.048,k+.048,f+.021,f+.026,mz-.014,mz+.017,BRASS,.002); s.b(k-.048,k-.044,f,f+.026,mz-.010,mz+.017,BRASS); s.b(k+.044,k+.048,f,f+.026,mz-.010,mz+.017,BRASS)
+        if h=='cup':
+            mz=z1-min(.0375,(z1-z0)*.135); mu=(u0+u1)/2; two=[mu] if u1-u0<.75 else [u0+(u1-u0)*.25,u0+(u1-u0)*.75]
+            with tag(handle='cup'): [cup(k,mz) for k in two]
+            with tag(handle='knob'): [knob(k,mz) for k in two]
+            with tag(handle='bar'): hbar(mu,mz,.16 if u1-u0>=.75 else .09)
+        elif h[0]=='k':
+            ku=u0+.03 if h[1]=='l' else u1-.03; top=h[2]=='t'
+            with tag(handle='cup|knob'): knob(ku,z1-.05 if top else z0+.05)
+            with tag(handle='bar'): vbar(ku,z1-.12 if top else z0+.12,.08)
+        else:
+            ku=u0+.03 if h[1]=='l' else u1-.03; kz=float(h[2:])
+            with tag(handle='cup|bar'): vbar(ku,kz,.16)
+            with tag(handle='knob'): knob(ku,kz)
     def base(s,u0,u1,kind,m):
         s.b(u0,u1,.0,.58,.15,.88,CARC,0); D=.58
         if kind=='d3':
-            s.front(u0,u1,.515,.88,D,m,'cupt');s.front(u0,u1,.15,.515,D,m,'cupt')
+            
+            with tag(fronts='2'): s.front(u0,u1,.515,.88,D,m,'cup');s.front(u0,u1,.15,.515,D,m,'cup')
+            with tag(fronts='3'): s.front(u0,u1,.72,.88,D,m,'cup',.06);s.front(u0,u1,.435,.72,D,m,'cup');s.front(u0,u1,.15,.435,D,m,'cup')
         elif kind=='1l': s.front(u0,u1,.15,.88,D,m,'krt')
         elif kind=='1r': s.front(u0,u1,.15,.88,D,m,'klt')
         elif kind=='2': k=(u0+u1)/2; s.front(u0,k,.15,.88,D,m,'krt');s.front(k,u1,.15,.88,D,m,'klt')
@@ -186,48 +222,101 @@ for q in(x0+.15,x0+.73): US.b(q-.018,q+.018,.066,.074,1.96,2.13,BLACK); cyl(US.p
 cyl(US.p(x0+.83,.10,.9),US.p(x0+.83,.10,1.2),.009,BLACK)
 for q in(.93,1.17): cyl(US.p(x0+.83,.065,q),US.p(x0+.83,.10,q),.007,BLACK)
 # ---- EAST RUN
-cur[0]='east'
-E=Run((2.975,0),(0,1),(-1,0))
-E.b(.99,4.365,0,.53,0,.15,GREEN)
 FR=mat('frsteel','A3A7AA',.36,.65); FRD=mat('frdark','2A2D30',.5)
-# american fridge freezer: 910 wide, 1780 high, 730 deep, 20 mm air each side and 50 mm above
-E.b(0,.02,0,.625,0,2.30,GREEN);E.b(.97,.99,0,.625,0,2.30,GREEN)
-E.b(.02,.97,0,.58,1.83,2.30,GREEN,0);E.front(.02,.495,1.83,2.30,.58,GREEN,'krb');E.front(.495,.97,1.83,2.30,.58,GREEN,'klb')
-E.b(.04,.95,.03,.65,.03,1.78,FRD,.004);E.b(.05,.94,.06,.62,0,.05,FRD)
-E.b(.042,.523,.655,.73,.07,1.775,FR,.008);E.b(.529,.948,.655,.73,.07,1.775,FR,.008)
-for q in(.488,.564):
-    cyl(E.p(q,.77,.62),E.p(q,.77,1.52),.011,STEEL)
-    for z in(.66,1.48): cyl(E.p(q,.73,z),E.p(q,.77,z),.008,STEEL)
-E.b(.640,.860,.728,.733,1.02,1.40,BLACK,.004);E.b(.665,.835,.7325,.7345,1.05,1.24,FRD,.003);E.b(.655,.845,.733,.745,1.035,1.05,STEEL,.002)
-# pull-out larder and oven tower
-E.b(.99,1.89,0,.575,.15,2.30,GREEN,0)
-E.front(.99,1.29,.15,2.30,.58,GREEN,'br1.15',.065)
-E.front(1.29,1.89,.15,.45,.58,GREEN,'cup');E.front(1.29,1.89,.45,.75,.58,GREEN,'cup')
-E.front(1.29,1.59,1.755,2.30,.58,GREEN,'krb');E.front(1.59,1.89,1.755,2.30,.58,GREEN,'klb')
-E.b(1.292,1.888,.575,.60,.752,1.753,GREEN,0)
-def appl(z0,z1,ctl,handle):
-    E.b(1.294,1.886,.58,.612,z0,z1,BLACK,.003);E.b(1.294,1.886,.58,.616,z1-ctl,z1,STEEL,.003);zc=z1-ctl/2
-    E.b(1.51,1.67,.616,.618,zc-.022,zc+.022,BLACK,0)
-    for q in(1.39,1.79): cyl(E.p(q,.614,zc),E.p(q,.638,zc),.018,STEEL)
-    zh=z1-ctl-.045
-    cyl(E.p(1.34,.655,zh),E.p(1.84,.655,zh),.009,STEEL)
-    for q in(1.37,1.81): cyl(E.p(q,.61,zh),E.p(q,.655,zh),.007,STEEL)
-appl(.76,1.355,.10,1);appl(1.365,1.745,.085,1)
-E.cornice(0,1.89,.60,2.30,H,GREEN)
-E.base(1.89,2.645,'d3',GREEN);E.base(2.645,3.545,'d3',GREEN);E.base(3.545,4.30,'d3',GREEN);E.b(4.30,4.365,0,.6,.15,.88,GREEN)
-E.b(1.89,4.365,0,.625,.88,.91,Q,.003)
-HB=3.095
-E.b(HB-.29,HB+.29,.055,.565,.91,.916,BLACK,.002)
-for u,d,r in((HB-.15,.18,.075),(HB-.15,.43,.095),(HB+.14,.18,.095),(HB+.14,.43,.075)):
-    p=E.p(u,d,.9165); tube([(p[0]+r,p[1],p[2]),(p[0],p[1]+r,p[2]),(p[0]-r,p[1],p[2]),(p[0],p[1]-r,p[2])],.0009,RING,True)
-E.b(1.89,4.365,0,.012,.91,1.62,TILE,0)
-cur[0]='wallunitsE'
-for u0,u1 in((1.89,2.645),(3.545,4.3)):
-    E.b(u0,u1,.012,.33,1.45,2.30,CREAM,0);m=(u0+u1)/2;E.front(u0,m,1.45,2.30,.33,CREAM,'krb');E.front(m,u1,1.45,2.30,.33,CREAM,'klb');E.cornice(u0,u1,.35,2.30,H,CREAM)
-    E.b(u0+.05,u1-.05,.2,.215,1.443,1.449,GLOW,0)
-E.b(4.30,4.365,0,.35,1.45,H-.001,CREAM)
-# mantle hood
-E.b(2.645,3.545,.012,.44,1.72,2.30,CREAM);E.b(2.615,3.575,.012,.50,1.66,1.72,CREAM,.004);E.b(2.63,3.56,.012,.47,1.60,1.66,CREAM,.004);E.cornice(2.645,3.545,.42,2.30,H,CREAM);E.b(2.765,3.425,.08,.38,1.595,1.601,STEEL);E.front(2.705,3.485,1.76,2.30,.425,CREAM,None,.08)
+E=Run((2.975,0),(0,1),(-1,0))
+def american():
+    # 910 wide, 1780 high, 730 deep, 20 mm air each side and 50 mm above
+    E.b(0,.02,0,.625,0,2.30,GREEN);E.b(.97,.99,0,.625,0,2.30,GREEN)
+    E.b(.02,.97,0,.58,1.83,2.30,GREEN,0);E.front(.02,.495,1.83,2.30,.58,GREEN,'krb');E.front(.495,.97,1.83,2.30,.58,GREEN,'klb')
+    E.b(.04,.95,.03,.65,.03,1.78,FRD,.004);E.b(.05,.94,.06,.62,0,.05,FRD)
+    E.b(.042,.523,.655,.73,.07,1.775,FR,.008);E.b(.529,.948,.655,.73,.07,1.775,FR,.008)
+    for q in(.488,.564):
+        cyl(E.p(q,.77,.62),E.p(q,.77,1.52),.011,STEEL,16)
+        for z in(.66,1.48): cyl(E.p(q,.73,z),E.p(q,.77,z),.008,STEEL,12)
+    E.b(.640,.860,.728,.733,1.02,1.40,BLACK,.004);E.b(.665,.835,.7325,.7345,1.05,1.24,FRD,.003);E.b(.655,.845,.733,.745,1.035,1.05,STEEL,.002)
+def larder(u0,u1):
+    k=(u0+u1)/2;E.front(u0,k,.15,2.30,.58,GREEN,'br1.15');E.front(k,u1,.15,2.30,.58,GREEN,'bl1.15')
+def ovens(o):
+    E.front(o,o+.6,.15,.45,.58,GREEN,'cup');E.front(o,o+.6,.45,.75,.58,GREEN,'cup')
+    E.front(o,o+.3,1.755,2.30,.58,GREEN,'krb');E.front(o+.3,o+.6,1.755,2.30,.58,GREEN,'klb')
+    E.b(o+.002,o+.598,.575,.60,.752,1.753,GREEN,0)
+    for z0,z1,ctl in((.76,1.355,.10),(1.365,1.745,.085)):
+        E.b(o+.004,o+.596,.58,.612,z0,z1,BLACK,.003);E.b(o+.004,o+.596,.58,.616,z1-ctl,z1,STEEL,.003);zc=z1-ctl/2
+        E.b(o+.22,o+.38,.616,.618,zc-.022,zc+.022,BLACK,0)
+        for q in(.10,.50): cyl(E.p(o+q,.614,zc),E.p(o+q,.638,zc),.018,STEEL,20)
+        zh=z1-ctl-.045
+        cyl(E.p(o+.05,.655,zh),E.p(o+.55,.655,zh),.009,STEEL,14)
+        for q in(.08,.52): cyl(E.p(o+q,.61,zh),E.p(o+q,.655,zh),.007,STEEL,12)
+def hobrun(st,HB):
+    # st = where the tall units end, HB = hob centre
+    E.b(st,4.365,0,.53,0,.15,GREEN);E.b(st,4.365,0,.625,.88,.91,Q,.003);E.b(st,4.365,0,.012,.91,1.62,TILE,0)
+    w=round((4.30-st-.9)/2,3);a=st+w;b=a+.9
+    with tag(units='fit|cupboards'): E.base(a,b,'d3',GREEN);E.b(4.30,4.365,0,.6,.15,.88,GREEN)
+    with tag(units='fit'): E.base(st,a,'d3',GREEN);E.base(b,4.30,'d3',GREEN)
+    with tag(units='cupboards'): E.base(st,a,'2',GREEN);E.base(b,4.30,'2',GREEN)
+    with tag(units='equal'):
+        w=.8 if st<2 else .7
+        for i in range(3): E.base(st+i*w,st+i*w+w,'d3',GREEN)
+        e=st+3*w
+        if 4.365-e>.15: E.base(e,e+.15,'1l',GREEN);e+=.15
+        E.b(e,4.365,0,.6,.15,.88,GREEN)
+    E.b(HB-.29,HB+.29,.055,.565,.91,.916,BLACK,.002)
+    for u,d,r in((HB-.15,.18,.075),(HB-.15,.43,.095),(HB+.14,.18,.095),(HB+.14,.43,.075)):
+        p=E.p(u,d,.9165); tube([(p[0]+r,p[1],p[2]),(p[0],p[1]+r,p[2]),(p[0]-r,p[1],p[2]),(p[0],p[1]-r,p[2])],.0009,RING,True)
+    # pan, boards, sockets
+    p=E.p(HB-.15,.18,.918); lathe(p[0],p[1],p[2],[(.085,0),(.09,.01),(.09,.10),(.095,.103)],GREEN,28); lathe(p[0],p[1],p[2]+.103,[(.095,0),(.08,.02),(.02,.03),(.02,.05)],GREEN,28)
+    cyl(E.p(st+.19,.045,1.065),E.p(st+.19,.062,1.067),.155,OAKZ,48);E.b(st+.31,st+.54,.05,.066,.91,1.24,OAKZ,.006)
+    E.b(st+.577,st+.723,.012,.02,1.10,1.186,WHITE)
+def crockery(R,u0,u1,d,z):
+    k=0;u=u0+.12
+    while u<u1-.1:
+        p=R.p(u,d,z)
+        if k%4==0:
+            for i in range(4): lathe(p[0],p[1],p[2]+i*.016,[(.05,0),(.085,.014),(.088,.016),(.08,.014)],CER,24)
+        elif k%4==1: lathe(p[0],p[1],p[2],[(.035,0),(.04,.02),(.04,.13),(.03,.16),(.03,.18)],POT,20)
+        elif k%4==2:
+            for i in range(2): lathe(p[0],p[1],p[2]+i*.05,[(.035,0),(.07,.055),(.073,.06),(.066,.056)],CER,24)
+        else: lathe(p[0],p[1],p[2],[(.04,0),(.055,.05),(.05,.10),(.03,.14)],GREEN,20)
+        k+=1;u+=.2
+def wallrun(st,HB):
+    A,B=HB-.45,HB+.45
+    E.b(st,4.365,0,.010,1.62,2.449,TILE,0)
+    def cups(u0,u1):
+        E.b(u0,u1,.012,.33,1.45,2.30,WALLU,0);m=(u0+u1)/2;E.front(u0,m,1.45,2.30,.33,WALLU,'krb');E.front(m,u1,1.45,2.30,.33,WALLU,'klb');E.cornice(u0,u1,.35,2.30,H,WALLU);E.b(u0+.05,u1-.05,.2,.215,1.443,1.449,GLOW,0)
+    def shelves(u0,u1):
+        for z in(1.45,1.86):
+            E.b(u0,u1,.012,.25,z,z+.035,OAK,.003); crockery(E,u0,u1,.13,z+.035)
+            for q in(u0+.1,u1-.1): E.b(q-.008,q+.008,.012,.20,z-.012,z,BRASS)
+    with tag(wall='cupboards|shelf'): cups(st,A)
+    with tag(wall='open'): shelves(st+.02,A-.04)
+    with tag(wall='cupboards'): cups(B,4.30);E.b(4.30,4.365,0,.35,1.45,H-.001,WALLU)
+    with tag(wall='shelf|open'): shelves(B+.04,4.365)
+    with tag(hood='mantel'):
+        E.b(A,B,.012,.44,1.72,2.30,WALLU);E.b(A-.03,B+.03,.012,.50,1.66,1.72,WALLU,.004);E.b(A-.015,B+.015,.012,.47,1.60,1.66,WALLU,.004);E.cornice(A,B,.42,2.30,H,WALLU);E.b(HB-.33,HB+.33,.08,.38,1.595,1.601,STEEL);E.front(A+.06,B-.06,1.76,2.30,.425,WALLU,None,.08)
+    with tag(hood='chimney'):
+        E.b(A+.004,B-.004,.012,.50,1.62,1.665,STEEL,.003);E.b(HB-.14,HB+.14,.012,.27,1.665,2.449,STEEL,.002)
+        vs=[];K=10
+        for i in range(K+1):
+            t=(1-i/K)**2.2
+            vs+=[E.p(u,d,1.665+i*.014) for u,d in((HB-.14-.30*t,.012),(HB+.14+.30*t,.012),(HB+.14+.30*t,.27+.22*t),(HB-.14-.30*t,.27+.22*t))]
+        for a_,b_ in((1,2),(2,3),(3,0)):   # each side is its own smooth strip
+            me=bpy.data.meshes.new('h');me.from_pydata([v for i in range(K+1) for v in(vs[i*4+a_],vs[i*4+b_])],[],[(i*2+1,i*2,i*2+2,i*2+3) for i in range(K)]);me.shade_smooth();ob=bpy.data.objects.new('h',me);C.objects.link(ob);add(ob,STEEL)
+        E.b(HB-.06,HB+.06,.50,.502,1.632,1.652,BLACK,0)
+    with tag(hood='hidden'):
+        E.b(A,B,.012,.33,1.62,2.30,WALLU,0);E.front(A,HB,1.62,2.30,.33,WALLU,'krb');E.front(HB,B,1.62,2.30,.33,WALLU,'klb');E.cornice(A,B,.35,2.30,H,WALLU);E.b(A+.02,B-.02,.03,.36,1.585,1.62,STEEL,.002)
+for kind,st,o in(('american',1.89,1.29),('integrated',1.8,1.2),('both',2.19,1.59)):
+    HB=st+(4.30-st)/2
+    with tag(tall=kind):
+        cur[0]='east'
+        if kind=='integrated':
+            E.b(0,1.8,0,.53,0,.15,GREEN);E.b(0,1.8,0,.575,.15,2.30,GREEN,0)
+            E.front(0,.6,.15,.78,.58,GREEN,'krt');E.front(0,.6,.78,2.30,.58,GREEN,'br1.15');larder(.6,1.2)
+        else:
+            american();E.b(.99,st,0,.53,0,.15,GREEN);E.b(.99,st,0,.575,.15,2.30,GREEN,0)
+            if kind=='american': E.front(.99,1.29,.15,2.30,.58,GREEN,'br1.15',.065)
+            else: larder(.99,1.59)
+        ovens(o);E.cornice(0,st,.60,2.30,H,GREEN);hobrun(st,HB)
+        cur[0]='wallunitsE';wallrun(st,HB)
 # ---- WEST RUN
 cur[0]='west'
 Wr=Run((0,1.8),(0,1),(1,0))
@@ -235,13 +324,20 @@ Wr.b(0,2.565,0,.53,0,.15,GREEN);Wr.b(0,.015,0,.6,.15,.88,GREEN)
 Wr.base(.015,.415,'1l',GREEN);Wr.base(.415,1.015,'x',GREEN);Wr.front(.415,1.015,.15,.88,.58,GREEN,None);
 cyl(Wr.p(.56,.632,.845),Wr.p(.87,.632,.845),.006,BRASS)
 for q in(.59,.84): cyl(Wr.p(q,.60,.845),Wr.p(q,.632,.845),.005,BRASS)
-Wr.b(1.015,1.815,0,.58,.15,.65,CARC,0);Wr.front(1.015,1.415,.15,.655,.58,GREEN,'krt');Wr.front(1.415,1.815,.15,.655,.58,GREEN,'klt')
+with tag(sink='belfast'): Wr.b(1.015,1.815,0,.58,.15,.65,CARC,0);Wr.front(1.015,1.415,.15,.655,.58,GREEN,'krt');Wr.front(1.415,1.815,.15,.655,.58,GREEN,'klt')
+with tag(sink='steel|white'): Wr.b(1.015,1.815,.57,.58,.15,.88,CARC,0);Wr.front(1.015,1.415,.15,.88,.58,GREEN,'krt');Wr.front(1.415,1.815,.15,.88,.58,GREEN,'klt')
 Wr.base(1.815,2.515,'d3',GREEN);Wr.b(2.515,2.565,0,.6,.15,.88,GREEN)
 Wr.b(0,1.02,0,.625,.88,.91,Q,.003);Wr.b(1.81,2.565,0,.625,.88,.91,Q,.003);Wr.b(1.02,1.81,0,.14,.88,.91,Q,.003)
 # belfast
 sk=[(1.02,1.81,.14,.17),(1.02,1.81,.615,.645),(1.02,1.05,.14,.645),(1.78,1.81,.14,.645)]
-for u0,u1,d0,d1 in sk: Wr.b(u0,u1,d0,d1,.66,.895,CER,.008)
-Wr.b(1.02,1.81,.14,.645,.66,.69,CER,.004)
+with tag(sink='belfast'):
+    for u0,u1,d0,d1 in sk: Wr.b(u0,u1,d0,d1,.66,.895,CER,.008)
+    Wr.b(1.02,1.81,.14,.645,.66,.69,CER,.004)
+for k,M_ in(('steel',STEEL),('white',CER)):
+    with tag(sink=k):
+        Wr.b(1.02,1.81,.52,.625,.88,.91,Q,.003);Wr.b(1.02,1.10,.14,.52,.88,.91,Q,.003);Wr.b(1.73,1.81,.14,.52,.88,.91,Q,.003)
+        for u0,u1,d0,d1 in((1.09,1.74,.13,.142),(1.09,1.74,.518,.53),(1.09,1.102,.13,.53),(1.728,1.74,.13,.53)): Wr.b(u0,u1,d0,d1,.69,.88,M_,.002)
+        Wr.b(1.09,1.74,.13,.53,.685,.695,M_,.002);cyl(Wr.p(1.415,.33,.694),Wr.p(1.415,.33,.698),.045,RING,24)
 def tap(R,u,d,z,m):
     p=R.p
     cyl(p(u,d,z),p(u,d,z+.05),.02,m);cyl(p(u,d,z),p(u,d,z+.2),.012,m)
@@ -252,6 +348,15 @@ Wr.b(0,2.565,0,.012,.91,1.175,TILE,0)
 # slim larder on step wall
 cur[0]='slim'
 L=Run((.64,0),(0,1),(1,0))
+with tag(side='larder'):
+    L.b(.97,1.75,0,.18,.15,2.30,GREEN,0);L.b(.97,1.75,0,.15,0,.15,GREEN);L.front(.97,1.36,.15,2.30,.18,GREEN,'br1.15');L.front(1.36,1.75,.15,2.30,.18,GREEN,'bl1.15');L.cornice(.97,1.75,.20,2.30,H,GREEN)
+with tag(side='shelves'):
+    for z in(1.30,1.68):
+        L.b(.30,1.74,0,.17,z,z+.032,OAK,.003)
+        for q in(.45,1.59): L.b(q-.008,q+.008,0,.14,z-.012,z,BRASS)
+        if z<2: crockery(L,.95 if z<1.5 else .30,1.74,.09,z+.032)
+    bx=[mat('bk%d'%i,c,.7) for i,c in enumerate(('7A3B2E','2F4A56','C6B48A','56664F','8A6F8C'))];u=.36
+    for i in range(14): w_=random.uniform(.018,.038);L.b(u,u+w_,.02,random.uniform(.12,.15),1.332,1.332+random.uniform(.19,.26),bx[i%5],.001);u+=w_+.001
 # column radiator
 for i in range(12):
     yy=.30+i*.05; 
@@ -261,15 +366,17 @@ for z in(.18,.76): cyl(L.p(.29,.075,z),L.p(.86,.075,z),.014,WHITE,16)
 # ---- UTILITY
 cur[0]='util'
 U=Run((-3.40,1.437),(1,0),(0,-1)); X=3.677
-U.b(0,X,0,.53,0,.15,CREAM)
-U.b(0,.6,0,.58,.15,2.25,CREAM,0);U.front(0,.6,.15,2.25,.58,CREAM,'br1.1');U.cornice(0,.6,.60,2.25,HU,CREAM)
-U.base(.6,1.2,'d3',CREAM);U.base(1.2,1.8,'1l',CREAM);U.base(1.8,2.4,'1r',CREAM);U.base(2.4,3.0,'1l',CREAM)
-U.b(.6,3.02,0,.625,.88,.91,OAKX,.003)
+U.b(0,X,0,.53,0,.15,UTIL)
+U.b(0,.6,0,.58,.15,2.25,UTIL,0);U.front(0,.6,.15,2.25,.58,UTIL,'br1.1');U.cornice(0,.6,.60,2.25,HU,UTIL)
+U.base(.6,1.2,'d3',UTIL);U.base(1.2,1.8,'1l',UTIL);U.base(1.8,2.4,'1r',UTIL);U.base(2.4,3.0,'1l',UTIL)
+U.b(.6,3.02,0,.625,.88,.91,UTOP,.003)
 U.b(.6,3.02,0,.012,.91,1.45,TILEU,0)
 # laundry tower
+with tag(laundry='doors'):
+    for u0,u1,h in((3.02,3.3485,'br1.15'),(3.3485,3.677,'bl1.15')): U.front(u0,u1,.15,1.87,.60,UTIL,h,.06)
 t0,t1=3.02,X
-U.b(t0,t0+.02,0,.60,.0,2.25,CREAM);U.b(t1-.02,t1,0,.60,0,2.25,CREAM);U.b(t0,t1,0,.02,0,2.25,CREAM);U.b(t0,t1,0,.60,1.86,1.88,CREAM);U.b(t0+.021,t1-.021,0,.58,1.881,2.249,CREAM,0)
-U.front(t0,(t0+t1)/2,1.88,2.25,.58,CREAM,'krb',.06);U.front((t0+t1)/2,t1,1.88,2.25,.58,CREAM,'klb',.06);U.cornice(t0,t1,.60,2.25,HU,CREAM)
+U.b(t0,t0+.02,0,.60,.0,2.25,UTIL);U.b(t1-.02,t1,0,.60,0,2.25,UTIL);U.b(t0,t1,0,.02,0,2.25,UTIL);U.b(t0,t1,0,.60,1.86,1.88,UTIL);U.b(t0+.021,t1-.021,0,.58,1.881,2.249,UTIL,0)
+U.front(t0,(t0+t1)/2,1.88,2.25,.58,UTIL,'krb',.06);U.front((t0+t1)/2,t1,1.88,2.25,.58,UTIL,'klb',.06);U.cornice(t0,t1,.60,2.25,HU,UTIL)
 for z in(.15,1.005):
     c=(t0+t1)/2;U.b(c-.298,c+.298,.03,.575,z,z+.845,WHITE,.006)
     p=U.p(c,.578,z+.37)
@@ -280,7 +387,7 @@ U.b(1.27,1.73,.12,.52,.91,.918,CER,.004);U.b(1.30,1.70,.15,.49,.914,.9195,mat('s
 tap(U,1.5,.07,.91,BRASS)
 cur[0]='wallunitsU'
 for u0,u1 in((.6,1.2),(1.8,2.4),(2.4,3.02)):
-    U.b(u0,u1,.0,.33,1.45,2.25,CREAM,0);m=(u0+u1)/2;U.front(u0,m,1.45,2.25,.33,CREAM,'krb',.065);U.front(m,u1,1.45,2.25,.33,CREAM,'klb',.065);U.cornice(u0,u1,.35,2.25,HU,CREAM);U.b(u0+.04,u1-.04,.2,.215,1.443,1.449,GLOW,0)
+    U.b(u0,u1,.0,.33,1.45,2.25,UTIL,0);m=(u0+u1)/2;U.front(u0,m,1.45,2.25,.33,UTIL,'krb',.065);U.front(m,u1,1.45,2.25,.33,UTIL,'klb',.065);U.cornice(u0,u1,.35,2.25,HU,UTIL);U.b(u0+.04,u1-.04,.2,.215,1.443,1.449,GLOW,0)
 U.b(1.2,1.8,0,.26,1.90,1.93,OAKX);cyl(U.p(1.2,.2,1.72),U.p(1.8,.2,1.72),.008,BRASS)
 for q,col in((1.29,LEAF),(1.44,CER),(1.62,POT)): 
     p=U.p(q,.13,1.93); lathe(p[0],p[1],p[2],[(.045,0),(.055,.03),(.055,.14),(.04,.17),(.038,.2)],col)
@@ -301,15 +408,13 @@ def plant(x,y,z,r,h,n,pot):
     for i in range(n):
         t=random.random()*6.28; e=random.uniform(.3,1); L_=random.uniform(.09,.2); d=Vector((math.cos(t)*e*.6,math.sin(t)*e*.6,1)).normalized()
         q=Vector((x,y,z+h*.85)); tip=q+d*L_
-        cyl(q,tip,.0015,LEAF,8); bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,location=tip,radius=.022); o=bpy.context.object; o.scale=(1,.55,.15); o.rotation_euler=(random.random()*2,random.random()*2,t); o.data.shade_smooth(); add(o,LEAF)
+        cyl(q,tip,.0015,LEAF,8); ball(tip.x,tip.y,tip.z,.022,LEAF,12,(random.random()*2,random.random()*2,t),(1,.55,.15))
 plant(.07,2.55,1.2,.055,.10,26,POT);plant(.07,3.9,1.2,.05,.09,22,CER)
-cyl(E.p(2.08,.045,1.065),E.p(2.08,.062,1.067),.155,OAKZ,64);E.b(2.20,2.43,.05,.066,.91,1.24,OAKZ,.006)
 for q,h in((3.66,.17),(3.79,.14),(3.91,.11)): 
     p=E.p(q,.13,.91); lathe(p[0],p[1],p[2],[(.045,0),(.048,.01),(.048,h),(.044,h+.005)],CER); cyl((p[0],p[1],p[2]+h),(p[0],p[1],p[2]+h+.018),.047,OAKZ)
 p=E.p(4.12,.32,.91); lathe(p[0],p[1],p[2],[(.05,0),(.06,.01),(.13,.075),(.135,.08),(.125,.075),(.05,.015)],POT)
 for i,(dx,dy) in enumerate(((0,.04),(.05,-.03),(-.05,-.03))):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.036,location=(p[0]+dx,p[1]+dy,.98)); o=bpy.context.object;o.data.shade_smooth();add(o,mat('ap%d'%i,['A5452F','8C9A45','B0562F'][i],.35))
-p=E.p(HB-.15,.18,.918); lathe(p[0],p[1],p[2],[(.085,0),(.09,.01),(.09,.10),(.095,.103)],GREEN); lathe(p[0],p[1],p[2]+.103,[(.095,0),(.08,.02),(.02,.03),(.02,.05)],GREEN)
+    ball(p[0]+dx,p[1]+dy,.98,.036,mat('ap%d'%i,['A5452F','8C9A45','B0562F'][i],.35))
 Wr.b(1.98,2.36,.06,.075,.91,1.16,OAKZ,.006)
 p=Wr.p(1.90,.12,.91); lathe(p[0],p[1],p[2],[(.03,0),(.032,.13),(.012,.15),(.012,.19)],mat('soap','6A4A2C',.2))
 p=Wr.p(.30,.2,.91); lathe(p[0],p[1],p[2],[(.07,0),(.075,.12),(.05,.17),(.045,.2)],STEEL)
@@ -319,15 +424,24 @@ Wr.b(.64,.80,.625,.641,.52,.853,LINEN,.004)
 # lights fittings (4 per plan)
 cur[0]='fit'
 LY=[.50,1.545,2.59,3.62]
+with tag(light='spots'):
+    for y in(.35,1.15,1.95,2.75,3.55,4.05):
+        for x in(1.08,1.86): cyl((x,y,H-.004),(x,y,H),.045,WHITE,28);cyl((x,y,H-.006),(x,y,H-.002),.034,GLOW,28)
+with tag(light='pendant'):
+    for y in LY:
+        cyl((1.45,y,H-.02),(1.45,y,H),.05,BRASS,24);cyl((1.45,y,H-.2),(1.45,y,H-.02),.003,BLACK,8)
+        lathe(1.45,y,H-.33,[(.135,0),(.125,.045),(.08,.10),(.03,.125),(.025,.15)],GREEN,36);lathe(1.45,y,H-.328,[(.05,0),(.05,.03),(.02,.05)],GLOW,20)
+TG['light']='globe'
 for y in LY:
     cyl((1.45,y,H-.02),(1.45,y,H),.06,BRASS); cyl((1.45,y,H-.07),(1.45,y,H-.02),.012,BRASS)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.075,segments=40,ring_count=20,location=(1.45,y,H-.135)); o=bpy.context.object;o.data.shade_smooth();add(o,GLOW)
+    ball(1.45,y,H-.135,.075,GLOW,32)
+TG.clear()
 cyl((1.0,2.35,H-.03),(1.0,2.35,H),.05,WHITE)
 sx,sy=-3.40+1.83,1.437-.835
 cyl((sx,sy,HU-.012),(sx,sy,HU+.001),.20,WHITE,64);cyl((sx,sy,HU-.014),(sx,sy,HU),.175,SUNP,64)
 # sockets/switches
 for y in(.14,.24): L.b(y-.043,y+.043,0,.008,1.05,1.136,WHITE)
-for u in(2.54,3.59,4.24): E.b(u-.073,u+.073,.012,.02,1.10,1.186,WHITE)
+for u in(4.24,): E.b(u-.073,u+.073,.012,.02,1.10,1.186,WHITE)
 for u in(.22,): Wr.b(u-.073,u+.073,.012,.02,1.0,1.086,WHITE)
 # exterior
 cur[0]='ext'
@@ -357,32 +471,39 @@ area((sx,sy,HU-.03),(0,0,0),.3,.3,24,(.97,.98,1)); area((-1.6,.45,HU-.05),(0,0,0
 for ob in groups['ext']: pass
 
 import json,base64,os
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('kitchen.blend'))
+import numpy as np
+for obs in groups.values():
+    for ob in obs:
+        t=ob.get('tg','')
+        if t and any(DEFAULT[c.split('=')[0]] not in c.split('=')[1].split('|') for c in t.split('&')): ob.hide_viewport=ob.hide_render=True
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('kitchen.blend'),compress=True)
+for obs in groups.values():
+    for ob in obs: ob.hide_viewport=False
+bpy.context.view_layer.update()
 dg=bpy.context.evaluated_depsgraph_get()
 out={}
 for g,obs in groups.items():
     for ob in obs:
-        ev=ob.evaluated_get(dg); me=ev.to_mesh(); mw=ev.matrix_world
-        if not me.materials or me.materials[0] is None: continue
-        mn=me.materials[0].name; lo=min((mw@v.co).z for v in me.vertices) if len(me.vertices) else 0
+        if not ob.data.materials or ob.data.materials[0] is None: continue
+        ev=ob.evaluated_get(dg); me=ev.to_mesh(); mw=ev.matrix_world; nm=mw.to_3x3()
+        if not len(me.vertices): continue
+        lo=min((mw@v.co).z for v in me.vertices)
         top= g=='ceil' or g=='fit' or g.startswith('wallunits') or (g=='dining' and lo>2.3) or (g.startswith('wall') and lo>1.9)
-        key=(mn,('top' if top else 'ext' if g=='ext' else 'main'))
-        A=out.setdefault(key,([],[]))
-        me.calc_loop_triangles(); nm=mw.to_3x3()
-        cn=me.corner_normals
+        A=out.setdefault((ob.data.materials[0].name,'top' if top else 'ext' if g=='ext' else 'main',ob.get('tg','')),([],[]))
+        me.calc_loop_triangles(); cn=me.corner_normals; vs=[mw@v.co for v in me.vertices]
         for t in me.loop_triangles:
             for l in t.loops:
-                p=mw@me.vertices[me.loops[l].vertex_index].co; n=(nm@cn[l].vector).normalized()
+                p=vs[me.loops[l].vertex_index]; n=(nm@cn[l].vector).normalized()
                 A[0].extend((p.x,p.z,-p.y)); A[1].extend((n.x,n.z,-n.y))
-import numpy as np
-rows=[]
-
-for (m,l),(P,N) in out.items():
-    P=np.array(P,'f4').reshape(-1,3);N=np.array(N,'f4').reshape(-1,3)
-    q=np.concatenate([np.round(P*2000).astype('i4').clip(-2**31,2**31-1),np.round(N*100).astype('i4')],1)
-    u,inv=np.unique(q,axis=0,return_inverse=True)
-    pos=(u[:,:3]/2000).astype('<f4').tobytes();nr=np.concatenate([u[:,3:],np.zeros((len(u),1),'i4')],1).astype('i1').tobytes();ix=inv.reshape(-1).astype('<u4').tobytes()
+rows=[];tri=0
+for (m,l,t),(P,N) in out.items():
+    P=np.array(P,'f8').reshape(-1,3);N=np.array(N,'f8').reshape(-1,3)
+    k=.00025 if np.abs(P).max()<8.1 else float(np.abs(P).max())/32000
+    q=np.concatenate([np.round(P/k),np.round(N*120)],1).astype('i4')
+    u,inv=np.unique(q,axis=0,return_inverse=True); z=np.zeros((len(u),1),'i4'); wide=len(u)>65535; tri+=len(inv)//3
+    raw=np.concatenate([u[:,:3],z],1).astype('<i2').tobytes()+np.concatenate([u[:,3:],z],1).astype('i1').tobytes()+inv.reshape(-1).astype('<u4' if wide else '<u2').tobytes()
     M=bpy.data.materials[m].node_tree.nodes.get('Principled BSDF')
-    rows.append(json.dumps(dict(m=m,l=l,v=len(u),i=len(inv),c=[round(x,4) for x in M.inputs['Base Color'].default_value[:3]] if M else [1,1,1],r=round(M.inputs['Roughness'].default_value,2) if M else 0,me=M.inputs['Metallic'].default_value if M else 0,b=base64.b64encode(pos+nr+ix).decode()),separators=(',',':')))
-open('model.json','w').write('[\n'+',\n'.join(rows)+'\n]')
-print('written model.json and kitchen.blend')
+    d=dict(m=m,l=l,t=t,k=k,v=len(u),w=int(wide),c=[round(x,4) for x in M.inputs['Base Color'].default_value[:3]] if M else [1,1,1],r=round(M.inputs['Roughness'].default_value,2) if M else 0,me=round(M.inputs['Metallic'].default_value,2) if M else 0,b=base64.b64encode(raw).decode())
+    rows.append(json.dumps(d,separators=(',',':')))
+open('kitchen-model.json','w').write('[\n'+',\n'.join(rows)+'\n]')
+print('written kitchen-model.json and kitchen.blend',len(rows),'meshes',tri,'triangles')
