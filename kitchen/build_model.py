@@ -236,6 +236,7 @@ def american():
         cyl(E.p(q,.77,.62),E.p(q,.77,1.52),.011,STEEL,16)
         for z in(.66,1.48): cyl(E.p(q,.73,z),E.p(q,.77,z),.008,STEEL,12)
     E.b(.645,.865,.728,.733,1.02,1.40,BLACK,.004);E.b(.670,.840,.7325,.7345,1.05,1.24,FRD,.003);E.b(.660,.850,.733,.745,1.035,1.05,STEEL,.002)
+OAKD=mat('oakd','C99F6C',.45);OAKR=mat('oakr','C99F6C',.45);REED=mat('reed','E8EFEC',.15)
 HOB=mat('hob','17181A',.62)
 FRUIT=[mat('ap%d'%i,c,.35) for i,c in enumerate(('A5452F','8C9A45','B0562F'))]
 def larder(u0,u1):
@@ -296,6 +297,19 @@ def wall_lamp(R,u,z):
     tube([p(u,.015,z),p(u,.08,z+.035),p(u,.15,z+.05),p(u,.19,z+.02),p(u,.19,z-.02)],.007,BRASS)
     q=p(u,.19,z-.09); cyl((q[0],q[1],q[2]+.045),(q[0],q[1],q[2]+.08),.02,BRASS,20)
     lathe(q[0],q[1],q[2],[(.115,0),(.095,.02),(.05,.042),(.022,.052)],OPAL,36); ball(q[0],q[1],q[2]+.012,.026,GLOW,16)
+def oak_cabinet(u0,u1):
+    # open wall unit, 900 high and 300 deep, with solid oak and reeded glass doors (Etsy listing 4490661205: 300 to 600 wide, frame 40+)
+    z0,z1=1.40,2.30;t=.018
+    E.b(u0,u0+t,0,.30,z0,z1,OAKD);E.b(u1-t,u1,0,.30,z0,z1,OAKD);E.b(u0+t,u1-t,0,.30,z0,z0+t,OAKR);E.b(u0+t,u1-t,0,.30,z1-t,z1,OAKR);E.b(u0+t,u1-t,0,.008,z0+t,z1-t,CARC,0)
+    for z in(1.69,1.98): E.b(u0+t,u1-t,.008,.27,z,z+t,OAKR)
+    for z in(z0+t,1.69+t,1.98+t): crockery(E,u0-.02,u1-.02,.15,z)
+    n=2 if u1-u0>=.6 else 1; w=(u1-u0)/n; f=.05
+    for i in range(n):
+        a,b=u0+i*w+.0015,u0+(i+1)*w-.0015; lo,hi=z0+.002,z1-.002
+        E.b(a,a+f,.30,.322,lo,hi,OAKD,.002);E.b(b-f,b,.30,.322,lo,hi,OAKD,.002)
+        E.b(a+f,b-f,.30,.322,lo,lo+f,OAKR,.002);E.b(a+f,b-f,.30,.322,hi-f,hi,OAKR,.002)
+        E.b(a+f,b-f,.308,.313,lo+f,hi-f,REED,0)
+        E.handle('krb' if n==2 and i==0 else 'klb',a,b,lo,hi,.322)
 def wallrun(st,L,M,R):
     # wall units are 900 high, 300 deep, tops level with the tall units; nothing above the hob
     A=st+L;B=A+M;e=B+R
@@ -306,10 +320,15 @@ def wallrun(st,L,M,R):
         for z in(1.45,1.86):
             E.b(u0,u1,.012,.25,z,z+.035,OAK,.003); crockery(E,u0,u1,.13,z+.035)
             for q in(u0+.1,u1-.1): E.b(q-.008,q+.008,.012,.20,z-.012,z,BRASS)
-    with tag(wall='cupboards|shelf'): cups(st,A)
+    with tag(wall='cupboards|shelf|oakc'): cups(st,A)
     with tag(wall='open'): shelves(st+.02,A-.02)
     with tag(wall='cupboards'): cups(B,e);E.b(e,4.365,0,.34,1.40,H-.001,WALLU)
     with tag(wall='shelf|open'): shelves(B+.02,4.36)
+    with tag(wall='oak|oakc'): oak_cabinet(B,e)
+    with tag(wall='oak'):
+        E.b(st+.005,B-.001,0,.21,1.50,1.55,WALL,.003); crockery(E,st+.24,B-.05,.11,1.55)
+        E.b(st+.05,st+.22,.03,.045,1.55,1.79,OAKZ,.002);E.b(st+.065,st+.205,.045,.047,1.565,1.775,ART[0],0)
+        with tag(lamps='wall'): wall_lamp(E,st+(B-st)*.28,2.02);wall_lamp(E,st+(B-st)*.72,2.02)
     with tag(wall='single'):
         E.b(st+.005,4.364,0,.21,1.50,1.55,WALL,.003); crockery(E,st+.24,A+.1,.11,1.55); crockery(E,B-.1,4.10,.11,1.55)
         for k,(a_,c) in enumerate(((st+.05,'2F6E73'),(4.15,'E9DCC6'))):

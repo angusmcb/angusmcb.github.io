@@ -37,6 +37,7 @@ All cabinets are DIY Kitchens sizes. `RUN` and `unitList` in `index.html` hold t
 - The hob unit has doors, not drawers: DIY Kitchens say most venting hobs don't work above drawers.
 - Sink side: 15 mm filler, 400 bins, 600 dishwasher, 800 sink, 150 towel rail, 600 drawers. That fills the wall with only 15 mm to spare.
 - Utility: 600 broom unit, 600 drawers, 600 sink, two 600 bases, then washer and dryer stacked between end panels with a 600 top box.
+- Corner oak cabinet (`oak_cabinet`): a DIY Kitchens open wall unit with oak and reeded glass doors from Etsy listing 4490661205. DIY Kitchens doors for a 900 x 400 opening are 895 x 397, so confirm the exact size with the seller.
 - The boot rack, open shelves and long shelf are not DIY Kitchens units.
 - The quartz upstand (100 mm) and the panel behind the hob are always shown and follow the worktop colour.
 
