@@ -8,11 +8,12 @@ What has been decided for this shaker kitchen and utility room, why, and what is
 
 ## The design now
 
-[Open this exact design](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-1). There is also [a version with a low upstand](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-0).
+[Open this exact design](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-3-0-0-3-1-1-0-1-0). Also [without the corner cabinet](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-3-0-0-3-1-1-0-1-1), or [with a low upstand](https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-3-0-0-3-1-1-0-0-0).
 
 ![Hob wall with crimson units, full-height quartz, long shelf, brass lamps and oak glass cabinet in the corner](images/hob-full-height-quartz.jpg)
 ![The same wall with a low upstand and a taller panel behind the hob](images/hob-low-upstand.jpg)
-![Sink under the window, with garden doors to the right](images/sink.jpg)
+![The hob wall without the corner cabinet, so the shelf runs to the corner](images/hob-without-corner-cabinet.jpg)
+![Fluted Belfast sink under the window, with garden doors to the right](images/sink.jpg)
 ![Ovens, American fridge freezer and pull-out larder](images/ovens-fridge-larder.jpg)
 ![Looking from the dining room to the garden doors](images/from-dining.jpg)
 ![Looking back to the dining room](images/back-to-dining.jpg)
@@ -35,8 +36,8 @@ Sizes come from the architect's plans, drawings BW02A and BW04A (revision A, Oct
 All cabinets are DIY Kitchens sizes. Tall units are 2300 mm high with legs. The website's **Saved** menu copies the full unit list with codes.
 
 - **Hob wall, from the dining end:** 20 mm filler, 300 pull-out larder (POLDT3U), 1000 fridge bay with an end panel each side and a top box (TB1036-1), 600 oven and microwave housing (SOMHPDT), end panel, 800 drawers (P2ID1-8), 800 hob unit with doors (FD8), 800 drawers (P2ID1-8), 25 mm filler.
-- **Above the hob wall:** a long shelf in the wall colour, then an 800 mm glass-fronted cabinet in the corner by the garden doors.
-- **Sink wall, from the dining end:** 15 mm filler, 400 bins (FDB4-40GSH), 600 dishwasher, 800 sink unit, 150 towel rail (FDPOTR15), 600 drawers (P2ID1-6). The sink is centred on the window.
+- **Above the hob wall:** a long shelf in the wall colour, then an 800 mm glass-fronted cabinet in the corner by the garden doors. The cabinet is optional: without it, the shelf runs to the corner.
+- **Sink wall, from the dining end:** 15 mm filler, 400 bins (FDB4-40GSH), 600 dishwasher, 800 Belfast sink unit (BSB8), 150 towel rail (FDPOTR15), 600 drawers (P2ID1-6). The sink is centred on the window.
 - **Utility, from the outside door:** 600 broom unit (BU6T), 600 drawers (P2ID1-6), 600 sink unit (SBF6), two 600 base units, then washer and dryer stacked between end panels. Pegs, a shelf and an open boot rack face them.
 
 ## Decisions and reasons
@@ -52,7 +53,8 @@ What the owner asked for:
 - **All units from the DIY Kitchens catalogue.** This replaced earlier made-to-measure widths.
 - **Quartz at one height all along the hob wall**, 600 mm up to the long shelf and 500 mm under the glass cabinet. The sink wall has a 100 mm upstand. The first idea was a low upstand with a taller panel behind the hob, and that is still an option.
 - **Self-venting hob: AEG 6000 SaphirMatt 70 cm.** Model TCH74B01FZ is assumed from the owner's description. There is no cooker hood.
-- **Oak and reeded glass doors** on the cabinet to the left of the hob, in the corner.
+- **Oak and reeded glass doors** on the cabinet to the left of the hob, in the corner. The owner wants this unit to be optional, so the site can show or leave it out.
+- **Fluted Belfast sink**, as in the first reference kitchen.
 - **Look based on two reference kitchens** (below): deep red, plaster pink and brass.
 
 What followed from those:
@@ -81,5 +83,5 @@ Reference photos belong to the people who took them, so they are linked and desc
 - Confirm the hob model and choose the fridge. Its 730 mm depth is a typical figure.
 - The sink wall has only 15 mm to spare. Measure after plastering. The 150 mm towel rail unit can become a filler.
 - Ask the Etsy seller for doors 895 x 397 mm, and about hinges. The cabinet side facing the hob needs an oak panel.
-- Not chosen yet: DIY Kitchens door range and paint colour, quartz, sink style, handles, floor and wall colour. The site shows one option for each.
+- Not chosen yet: DIY Kitchens door range and paint colour, quartz, handles, floor, wall colour, and whether to have the corner cabinet. The site shows one option for each.
 - Colours on screen are approximate.

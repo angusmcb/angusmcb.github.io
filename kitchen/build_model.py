@@ -62,7 +62,7 @@ class tag:
     def __init__(s,**k): s.k=k
     def __enter__(s): s.old=dict(TG); TG.update(s.k)
     def __exit__(s,*a): TG.clear(); TG.update(s.old)
-DEFAULT=dict(tall='american',units='fit',fronts='2',door='classic',wall='cupboards',hood='none',sink='belfast',side='clear',handle='cup',light='globe',laundry='open',splash='upstand',lamps='none',upst='low')
+DEFAULT=dict(tall='american',units='fit',fronts='2',door='classic',wall='cupboards',hood='none',sink='fluted',side='clear',handle='cup',light='globe',laundry='open',splash='upstand',lamps='none',upst='low')
 def add(ob,m,name=None):
     if m: ob.data.materials.append(m)
     if TG: ob['tg']='&'.join(f'{k}={v}' for k,v in sorted(TG.items()))
@@ -262,9 +262,9 @@ def hobrun(st,L,M,R,doors):
     E.b(a,b,0,.021,.911,1.50,Q,.002)
     with tag(upst='low'): E.b(st,4.365,0,.02,.91,1.01,Q,.002)
     with tag(upst='hob|both'):   # full height quartz stops at whatever is above it
-        for w_,z in(('single|oak',1.50),('open',1.45),('cupboards|shelf|oakc',1.40)):
+        for w_,z in(('single|oak',1.50),('open|openr',1.45),('cupboards|shelf|oakc|cupr',1.40)):
             with tag(wall=w_): E.b(st,a,0,.0205,.911,z,Q,0)
-        for w_,z in(('single',1.50),('open|shelf',1.45),('cupboards|oak|oakc',1.40)):
+        for w_,z in(('single|cupr|openr',1.50),('open|shelf',1.45),('cupboards|oak|oakc',1.40)):
             with tag(wall=w_): E.b(b,4.365,0,.0205,.911,z,Q,0)
     E.base(a,b,'2',GREEN)   # doors, not drawers: the venting hob needs the space
     E.b(e,4.365,0,.6,.15,.88,GREEN)
@@ -330,8 +330,9 @@ def wallrun(st,L,M,R):
         for z in(1.45,1.86):
             E.b(u0,u1,.012,.25,z,z+.035,OAK,.003); crockery(E,u0,u1,.13,z+.035)
             for q in(u0+.1,u1-.1): E.b(q-.008,q+.008,.012,.20,z-.012,z,BRASS)
-    with tag(wall='cupboards|shelf|oakc'): cups(st,A)
-    with tag(wall='open'): shelves(st+.02,A-.02)
+    # cupr and openr: the unit to the left of the hob is left out
+    with tag(wall='cupboards|shelf|oakc|cupr'): cups(st,A)
+    with tag(wall='open|openr'): shelves(st+.02,A-.02)
     with tag(wall='cupboards'): cups(B,e);E.b(e,4.365,0,.34,1.40,H-.001,WALLU)
     with tag(wall='shelf|open'): shelves(B+.02,4.36)
     with tag(wall='oak|oakc'): oak_cabinet(B,e)

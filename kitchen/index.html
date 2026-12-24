@@ -57,7 +57,7 @@ const $=i=>document.getElementById(i);
 try{
 const T=await import('three');
 const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
-const res=await fetch('kitchen-model.json'+(/angusmcb/.test(location.hostname)?'?v=9':''))/* raise v whenever the model changes, so phones fetch the new one */; if(!res.ok) throw Error('model '+res.status);
+const res=await fetch('kitchen-model.json'+(/angusmcb/.test(location.hostname)?'?v=10':''))/* raise v whenever the model changes, so phones fetch the new one */; if(!res.ok) throw Error('model '+res.status);
 const rd=res.body.getReader(),ch=[];let got=0;
 for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('msg').textContent='Loading the model, '+(got/1e6).toFixed(1)+' MB'}
 const model=JSON.parse(await new Blob(ch).text());
@@ -96,7 +96,7 @@ const O={
  tall:{n:'Tall units',v:4,o:[['american','Pull-out larder, American fridge, ovens'],['both','American fridge, full larder, ovens'],['integrated','Built-in fridge, full larder, ovens']]},
  units:{n:'Hob side units',v:3,o:[['fit','Drawers both sides'],['equal','Extra-wide drawers by the ovens'],['cupboards','Cupboards both sides']]},
  fronts:{n:'Drawer fronts',v:3,o:[['2','Two, plus an internal drawer'],['3','Three']]},
- wall:{n:'Upper wall',v:3,o:[['cupboards','Cupboards'],['shelf','Half shelves'],['open','All open shelves'],['single','One long shelf'],['oak','Oak glass cabinet and long shelf'],['oakc','Oak glass cabinet and cupboard']]},
+ wall:{n:'Units and shelves',v:3,o:[['cupboards','Cupboards'],['shelf','Half shelves'],['open','All open shelves'],['single','One long shelf'],['oak','Oak glass cabinet and long shelf'],['oakc','Oak glass cabinet and cupboard']]},
  side:{n:'Radiator wall',v:'s',o:[['clear','Clear'],['larder','300 mm deep larder'],['shelves','Shelves']]},
  laundry:{n:'Laundry',v:'l',o:[['open','On show'],['doors','Behind doors']]},
  door:{n:'Door frame',o:[['classic','Classic, 75 mm'],['slim','Slim, 50 mm']]},
@@ -118,25 +118,26 @@ const O={
  ceil:{n:'Ceiling',o:[['white','White','#f7f5f0'],['match','Match walls']]},
  lamps:{n:'Wall lamps',v:3,o:[['none','None'],['wall','Brass swan neck']]},
  oakf:{n:'Oak glass doors',v:3,o:[['clear','Clear oil','#c79d6b'],['golden','Golden oil','#b9813f'],['dark','Dark oil','#6f4c30']]},
- upst:{n:'Quartz behind the worktop',v:3,o:[['low','Low upstand, panel behind hob'],['hob','Full height, hob wall'],['both','Full height, both walls']]}
+ upst:{n:'Quartz behind the worktop',v:3,o:[['low','Low upstand, panel behind hob'],['hob','Full height, hob wall'],['both','Full height, both walls']]},
+ corner:{n:'Unit left of the hob',v:3,o:[['show','Show'],['none','Leave out']]}
 };
-const CATS=[['Styles'],['Layout','tall','units','fronts','wall','side','laundry'],['Cabinet colours','cab','wallc','utilc','oakf'],['Doors and handles','door','handle','metal'],['Worktops','top','upst','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Wall colour and lights','wallp','ceil','light','lamps'],['Fridge','fridge'],['Save and about']];
-const D={tall:'american',units:'fit',fronts:'2',wall:'cupboards',side:'clear',laundry:'open',door:'classic',handle:'cup',metal:'brass',cab:'sage',wallc:'cream',utilc:'cream',wallp:'warm',top:'quartz',utop:'quartz',splash:'upstand',floor:'oak',ufloor:'stone',sink:'belfast',hood:'none',fridge:'steel',light:'globe',ceil:'white',lamps:'none',oakf:'clear',upst:'hob'};
+const CATS=[['Styles'],['Layout','tall','units','fronts','side','laundry'],['Above the hob','corner','wall','oakf','lamps'],['Cabinet colours','cab','wallc','utilc'],['Doors and handles','door','handle','metal'],['Worktops','top','upst','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Wall colour and lights','wallp','ceil','light'],['Fridge','fridge'],['Save and about']];
+const D={tall:'american',units:'fit',fronts:'2',wall:'cupboards',side:'clear',laundry:'open',door:'classic',handle:'cup',metal:'brass',cab:'sage',wallc:'cream',utilc:'cream',wallp:'warm',top:'quartz',utop:'quartz',splash:'upstand',floor:'oak',ufloor:'stone',sink:'fluted',hood:'none',fridge:'steel',light:'globe',ceil:'white',lamps:'none',oakf:'clear',upst:'hob',corner:'show'};
 // styles change the look and leave the layout alone
-const LOOK={...D};['tall','units','fronts','side','laundry','upst'].forEach(k=>delete LOOK[k]);
+const LOOK={...D};['tall','units','fronts','side','laundry','upst','corner','sink'].forEach(k=>delete LOOK[k]);
 const RED={wallc:'match',metal:'brass',splash:'upstand',ceil:'match',lamps:'wall',wall:'oak'};
-const ST=[['Crimson and plaster','#93333f',{...RED,cab:'crimson',utilc:'crimson',top:'white',utop:'white',floor:'herrpale',ufloor:'match',handle:'knob',wallp:'plaster',sink:'white',light:'opal'}],
-['Burgundy farmhouse','#70353b',{...RED,cab:'burgundy',utilc:'burgundy',top:'quartz',utop:'quartz',floor:'stone',ufloor:'match',handle:'bar',wallp:'plaster',sink:'fluted',light:'opal',fridge:'cream'}],
-['Soft crimson','#d2b7a8',{...RED,cab:'crimson',wallc:'plaster',utilc:'plaster',top:'quartz',utop:'white',floor:'pale',ufloor:'stone',handle:'cup',wallp:'warm',ceil:'white',sink:'fluted',wall:'oakc',light:'globe',fridge:'cream'}],
+const ST=[['Crimson and plaster','#93333f',{...RED,cab:'crimson',utilc:'crimson',top:'white',utop:'white',floor:'herrpale',ufloor:'match',handle:'knob',wallp:'plaster',light:'opal'}],
+['Burgundy farmhouse','#70353b',{...RED,cab:'burgundy',utilc:'burgundy',top:'quartz',utop:'quartz',floor:'stone',ufloor:'match',handle:'bar',wallp:'plaster',light:'opal',fridge:'cream'}],
+['Soft crimson','#d2b7a8',{...RED,cab:'crimson',wallc:'plaster',utilc:'plaster',top:'quartz',utop:'white',floor:'pale',ufloor:'stone',handle:'cup',wallp:'warm',ceil:'white',wall:'oakc',light:'globe',fridge:'cream'}],
 ['Sage and brass','#6f7f6c',{}],
 ['Highland navy','#2f4058',{cab:'navy',wallc:'white',utilc:'navy',metal:'brass',top:'marble',floor:'herring',ufloor:'chequer',wallp:'bright',light:'pendant'}],
 ['Forest and walnut','#34483b',{cab:'forest',wallc:'forest',utilc:'forest',top:'quartz',utop:'quartz',floor:'walnut',wall:'shelf',metal:'bronze',handle:'knob',wallp:'stone'}],
-['Pale and simple','#b9bcb6',{cab:'mist',wallc:'white',utilc:'mist',top:'white',utop:'white',splash:'slab',floor:'pale',ufloor:'pale',door:'slim',handle:'bar',metal:'nickel',sink:'steel',light:'spots',wallp:'bright'}],
+['Pale and simple','#b9bcb6',{cab:'mist',wallc:'white',utilc:'mist',top:'white',utop:'white',splash:'slab',floor:'pale',ufloor:'pale',door:'slim',handle:'bar',metal:'nickel',light:'spots',wallp:'bright'}],
 ['Country cream','#e9e4d8',{cab:'cream',wallc:'cream',utilc:'sage',top:'white',utop:'white',floor:'terra',ufloor:'terra',metal:'pewter',handle:'knob',wallp:'yellow',fridge:'cream',light:'pendant'}],
-['Graphite','#45494c',{cab:'graphite',wallc:'graphite',utilc:'mist',top:'grey',utop:'grey',floor:'smoked',ufloor:'slate',door:'slim',handle:'bar',metal:'black',sink:'steel',fridge:'black',light:'spots',wallp:'grey'}],
+['Graphite','#45494c',{cab:'graphite',wallc:'graphite',utilc:'mist',top:'grey',utop:'grey',floor:'smoked',ufloor:'slate',door:'slim',handle:'bar',metal:'black',fridge:'black',light:'spots',wallp:'grey'}],
 ['Heather moor','#7c7480',{cab:'heather',wallc:'white',utilc:'heather',top:'quartz',floor:'pale',metal:'pewter',wallp:'stone'}],
 ['Clay and copper','#a5745c',{cab:'clay',wallc:'cream',utilc:'clay',top:'terrazzo',floor:'soft',ufloor:'match',metal:'copper',wall:'shelf',wallp:'pink'}],
-['Loch blue','#7e97a3',{cab:'sky',wallc:'white',utilc:'sky',top:'white',floor:'stone',metal:'nickel',wallp:'bright',sink:'belfast'}],
+['Loch blue','#7e97a3',{cab:'sky',wallc:'white',utilc:'sky',top:'white',floor:'stone',metal:'nickel',wallp:'bright'}],
 ['Midnight green','#25282a',{cab:'black',wallc:'forest',utilc:'forest',top:'green',utop:'black',splash:'slab',floor:'herrdark',ufloor:'chequer',metal:'brass',handle:'bar',wall:'open',fridge:'black',wallp:'stone',light:'pendant'}]];
 
 const R=new T.WebGLRenderer({canvas:$('v'),antialias:true,powerPreference:'high-performance'});
@@ -194,8 +195,11 @@ V.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[0];b.
 
 // ---- applying a design
 const hex=(k,v)=>v[0]=='#'?v:O[k].o.find(o=>o[0]==v)[2];
+// what is really on the hob wall once the unit to the left of the hob is left out
+const above=()=>s.corner=='show'?s.wall:{oak:'single',single:'single',open:'openr'}[s.wall]||'cupr';
 function apply(){
-  for(const o of meshes)o.visible=!o.userData.t||o.userData.t.every(([k,v])=>v[0][0]=='!'?v[0].slice(1)!=s[k]:v.includes(s[k]));
+  const e={...s,wall:above()};
+  for(const o of meshes)o.visible=!o.userData.t||o.userData.t.every(([k,v])=>v[0][0]=='!'?v[0].slice(1)!=e[k]:v.includes(e[k]));
   const cab=hex('cab',s.cab),wc=s.wallc=='match'?cab:hex('wallc',s.wallc),uc=s.utilc=='match'?cab:hex('utilc',s.utilc),wp=hex('wallp',s.wallp);
   paint('green',null,cab);paint('wallu',null,wc);paint('util',null,uc);paint('wall',null,wp);paint('ceil',null,s.ceil=='match'?wp:'#f7f5f0');
   const ok=map('oak',{clear:[0,0,()=>wood(OAK)],golden:[0,0,()=>wood([31,56,49])],dark:[0,0,()=>wood([25,40,31])]},s.oakf);paint('oakd',ok);paint('oakr',ok);
@@ -212,6 +216,7 @@ function apply(){
 const RUN={american:[1.94,[800,800,800],[1000,800,600]],both:[2.24,[600,900,600],[800,800,500]],integrated:[1.82,[800,900,800],[1000,900,600]]};
 const run=()=>{const r=RUN[s.tall];return{st:r[0],w:r[s.units=='equal'?2:1]}};
 function unitList(){
+  const W=above();
   const{w}=run(),L=[],add=(area,code,name,q=1)=>{const f=L.find(x=>x.area==area&&x.code==code&&x.name==name);f?f.q+=q:L.push({area,code,name,q})};
   const dr=(a,x)=>s.fronts=='2'?add(a,{500:'',600:'P2ID1-6',800:'P2ID1-8',1000:'P2ID1-10'}[x]||'',x+' mm 2 pan drawers + 1 internal drawer'):add(a,x==600?'P2D1-6':'',x+' mm 3 drawer base');
   const hi=(a,x)=>add(a,{800:'FD8',900:'FD9'}[x]||'',x+' mm highline base');
@@ -222,8 +227,8 @@ function unitList(){
   add(T,'SOMHPDT','600 mm oven and microwave housing with drawers, 2150 high');add(T,'','Tall end panel beside the worktop');
   [0,2].forEach(i=>s.units=='cupboards'?hi(H,w[i]):dr(H,w[i]));add(H,{800:'FD8',900:'FD9'}[w[1]],w[1]+' mm highline base, under the hob');
   add(H,'TCH74B01FZ','AEG 6000 SaphirMatt 70 cm extractor hob, plus ducting');
-  if(/^oak/.test(s.wall)){const n=w[2]>=600?2:1;add(H,{800:'TOW8',600:'TOW6'}[w[2]]||'',w[2]+' mm open wall unit, 900 high, for the oak doors');add(H,'','Oak and reeded glass door, 900 x '+w[2]/n+' mm (Etsy listing 4490661205, not DIY Kitchens)',n);add(H,'','Oak end panel for the side facing the hob')}
-  if(['cupboards','shelf','oakc'].includes(s.wall))wl(H,w[0]);if(s.wall=='cupboards')wl(H,w[2]);
+  if(/^oak/.test(W)){const n=w[2]>=600?2:1;add(H,{800:'TOW8',600:'TOW6'}[w[2]]||'',w[2]+' mm open wall unit, 900 high, for the oak doors');add(H,'','Oak and reeded glass door, 900 x '+w[2]/n+' mm (Etsy listing 4490661205, not DIY Kitchens)',n);add(H,'','Oak end panel for the side facing the hob')}
+  if(['cupboards','shelf','oakc','cupr'].includes(W))wl(H,w[0]);if(W=='cupboards')wl(H,w[2]);
   add(K,'FDB4-40GSH','400 mm pull-out bins');add(K,'','600 mm integrated dishwasher door');add(K,...(s.sink=='belfast'||s.sink=='fluted'?['BSB8','800 mm Belfast sink base']:['SBF8','800 mm sink base']));add(K,'FDPOTR15','150 mm pull-out towel rail');dr(K,600);
   if(s.side=='larder')add('Radiator wall','TL6T-30','600 mm larder, 300 deep, 2150 high');
   add(U,'BU6T','600 mm broom unit, 2150 high');dr(U,600);add(U,'SBF6','600 mm sink base');add(U,'','600 mm highline base',2);add(U,'TW6-2','600 mm double wall unit, 900 high',3);add(U,'TB636-1','600 mm top box, 360 high, above the laundry');add(U,'','Tall end panels beside the laundry',2);
@@ -231,16 +236,19 @@ function unitList(){
 const unitText=()=>{let a='',o='DIY Kitchens unit list';for(const x of unitList()){if(x.area!=a)o+='\n\n'+(a=x.area);o+=`\n${x.q} x ${x.name}${x.code?' ('+x.code+')':''}`}
   return o+'\n\nWhere there is no code, choose that size on diy-kitchens.com. Also needed: plinth, cornice, fillers, and end panels for exposed sides. Check every code against their planner before ordering.'};
 function facts(k){
+  const W=above();
   const{st,w}=run();
   if(k=='tall')return`Tall units ${st.toFixed(2)} m, hob side worktop ${(4.365-st).toFixed(2)} m`;
   if(k=='units')return(s.units=='cupboards'?'Cupboards ':'Drawers ')+`${w[0]} and ${w[2]} mm, ${w[1]} mm hob unit with doors`;
   if(k=='side')return s.side=='larder'?'600 mm wide, 300 mm deep. 1.4 m left to walk through':s.side=='shelves'?'170 mm deep shelves above the radiator':'Nothing on the radiator wall';
-  if(k=='upst')return s.upst=='low'?'100 mm upstand, taller panel behind the hob':`One height all along the hob wall, ${{single:600,oak:600,open:550}[s.wall]||500} mm`+(s.upst=='both'?'. Sink wall runs up to the window sill':'');
-  if(k=='wall'&&s.wall=='single')return'One shelf in your wall colour. Least storage';
-  if(k=='lamps'&&s.lamps=='wall'&&!['single','oak'].includes(s.wall))return'One lamp by the sink. Pick a long shelf in Layout to add two by the hob';
-  if(k=='wall'&&/^oak/.test(s.wall))return`Reeded glass cabinet in the corner, ${w[2]} mm wide, 900 mm high`;
-  if(k=='oakf'&&!/^oak/.test(s.wall))return'Pick an oak glass cabinet in Layout, Upper wall, to see this';
-  if(k=='wall')return s.wall=='cupboards'?'Most storage. Wall units each side of the hob':s.wall=='shelf'?'Shelves by the garden doors, cupboards by the ovens':'Lighter look, less closed storage';
+  if(k=='upst')return s.upst=='low'?'100 mm upstand, taller panel behind the hob':`One height all along the hob wall, ${{single:600,oak:600,open:550,openr:550}[W]||500} mm`+(s.upst=='both'?'. Sink wall runs up to the window sill':'');
+  if(k=='corner')return s.corner=='show'?'Unit shown to the left of the hob':W=='single'?'Left out, so the long shelf runs right to the corner':'Left out, leaving clear wall by the garden doors';
+  if(k=='wall'&&s.corner=='none'&&W!='single')return'Unit left of the hob is left out. Choose Show to bring it back';
+  if(k=='wall'&&W=='single')return'One shelf in your wall colour. Least storage';
+  if(k=='lamps'&&s.lamps=='wall'&&!['single','oak'].includes(W))return'One lamp by the sink. Pick a long shelf to add two by the hob';
+  if(k=='wall'&&/^oak/.test(W))return`Reeded glass cabinet in the corner, ${w[2]} mm wide, 900 mm high`;
+  if(k=='oakf'&&!/^oak/.test(W))return'Show the oak glass cabinet to see this';
+  if(k=='wall')return W=='cupboards'?'Most storage. Wall units each side of the hob':W=='shelf'?'Shelves by the garden doors, cupboards by the ovens':'Lighter look, less closed storage';
   if(k=='laundry'&&s.laundry=='doors')return'Not a standard unit. Ask DIY Kitchens about doors for this';
   if(k=='fridge'&&s.tall=='integrated')return'This layout has a built-in fridge, so the finish is hidden';
   const v=s[k],o=O[k].o.find(o=>o[0]==v);return O[k].n+': '+(o?o[1]:'your colour '+v)}
@@ -252,7 +260,7 @@ function decode(t){const p=(t||'').replace(/^.*#/,'').trim().split('-');if(p.shi
 const HOME=/(^|\.)angusmcb\.(com|github\.io)$/.test(location.hostname)?location.origin+location.pathname:'https://angusmcb.com/kitchen/';
 let saved=[];try{saved=JSON.parse(localStorage.getItem('kitchen-designs'))||[]}catch{}
 if(!Array.isArray(saved))saved=[];saved=saved.filter(x=>x&&typeof x.n=='string'&&decode(x.c));
-const keep=()=>{try{localStorage.setItem('kitchen-designs',JSON.stringify(saved));localStorage.setItem('kitchen-last-2',code(s));return true}catch{return false}};
+const keep=()=>{try{localStorage.setItem('kitchen-designs',JSON.stringify(saved));localStorage.setItem('kitchen-last-3',code(s));return true}catch{return false}};
 function change(n,note){const c=code(n);if(c!=code(s)){past.push(s);if(past.length>60)past.shift()}s=n;$('undo').disabled=!past.length;apply();
   if(mode=='walk'&&!free(...pos))pos=[1.45,Math.max(-.1,Math.min(4,pos[1]))];
   keep();try{history.replaceState(null,'','#'+c)}catch{}menu(true);if(note)say(note)}
@@ -314,7 +322,7 @@ function draw(){
 let last=0;function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   if(mode=='walk'){let f=mv[0],s=mv[1],r=0;for(const k in keys){f+=K[k][0];s+=K[k][1];r+=K[k][2]||0}if(f||s)step(f*dt*1.5,s*dt*1.5);if(r){yaw+=r*dt*1.6;dirty=true}}
   if(dirty){dirty=false;draw()}if(!self.STOP)requestAnimationFrame(loop)}
-let first=decode(location.hash);if(!first)try{first=decode(localStorage.getItem('kitchen-last-2'));if(!first){first=decode(localStorage.getItem('kitchen-last'));if(first)first.upst='hob'}}catch{}
+let first=decode(location.hash);if(!first)try{first=decode(localStorage.getItem('kitchen-last-3'));if(!first){first=decode(localStorage.getItem('kitchen-last-2'));if(first?.sink=='white')first.sink='fluted'}if(!first){first=decode(localStorage.getItem('kitchen-last'));if(first){first.upst='hob';if(first.sink=='white')first.sink='fluted'}}}catch{}
 if(first)s=first;apply();menu();size();go(1);addEventListener('hashchange',()=>{const n=decode(location.hash);if(n&&code(n)!=code(s))change(n,'Shared design opened')});$('load').hidden=true;self.view={go,unitText,unitList,START,draw,step,change,pick,ST,O,D,LOOK,code,decode,get s(){return s},get pos(){return pos},info:R.info};requestAnimationFrame(loop);
 }catch(e){console.error(e);$('load').hidden=false;$('msg').textContent='The 3D view could not start on this device ('+e.message+'). Try reloading, or open it in another browser.'}
 </script></body></html>
