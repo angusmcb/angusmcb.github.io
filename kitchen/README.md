@@ -32,14 +32,14 @@ Then commit `index.html`, `kitchen-model.json` and `kitchen.blend` together. Pus
 
 All cabinets are DIY Kitchens sizes. `RUN` and `unitList` in `index.html` hold the widths and codes, and must match the table near the end of the hob side section in `build_model.py`.
 
-- Hob side, default: 1000 mm fridge bay (910 mm fridge, TB1036-1 top box), end panel, 300 mm pull-out larder, 600 mm oven and microwave housing, end panel, then 800, 800 (hob) and 800 mm, 25 mm filler.
+- Hob side, default, from the dining end: 20 mm filler, 300 mm pull-out larder, 1000 mm fridge bay (910 mm fridge, end panels each side, TB1036-1 top box), 600 mm oven and microwave housing, end panel, then 800, 800 (hob) and 800 mm, 25 mm filler.
 - Hob: AEG TCH74B01FZ, 710 x 520 mm, 225 mm deep below the worktop, 220 mm air outlet, set for ducting outside.
 - The hob unit has doors, not drawers: DIY Kitchens say most venting hobs don't work above drawers.
 - Sink side: 15 mm filler, 400 bins, 600 dishwasher, 800 sink, 150 towel rail, 600 drawers. That fills the wall with only 15 mm to spare.
 - Utility: 600 broom unit, 600 drawers, 600 sink, two 600 bases, then washer and dryer stacked between end panels with a 600 top box.
 - Corner oak cabinet (`oak_cabinet`): a DIY Kitchens open wall unit with oak and reeded glass doors from Etsy listing 4490661205. DIY Kitchens doors for a 900 x 400 opening are 895 x 397, so confirm the exact size with the seller.
 - The boot rack, open shelves and long shelf are not DIY Kitchens units.
-- The quartz upstand (100 mm) and the panel behind the hob are always shown and follow the worktop colour.
+- The quartz panel behind the hob is always shown. `upst` sets the rest: a 100 mm upstand, or full height on the hob wall or both walls. It follows the worktop colour.
 
 ## Still to confirm
 

@@ -62,7 +62,7 @@ class tag:
     def __init__(s,**k): s.k=k
     def __enter__(s): s.old=dict(TG); TG.update(s.k)
     def __exit__(s,*a): TG.clear(); TG.update(s.old)
-DEFAULT=dict(tall='american',units='fit',fronts='2',door='classic',wall='cupboards',hood='none',sink='belfast',side='clear',handle='cup',light='globe',laundry='open',splash='upstand',lamps='none')
+DEFAULT=dict(tall='american',units='fit',fronts='2',door='classic',wall='cupboards',hood='none',sink='belfast',side='clear',handle='cup',light='globe',laundry='open',splash='upstand',lamps='none',upst='low')
 def add(ob,m,name=None):
     if m: ob.data.materials.append(m)
     if TG: ob['tg']='&'.join(f'{k}={v}' for k,v in sorted(TG.items()))
@@ -226,16 +226,18 @@ for q in(.93,1.17): cyl(US.p(x0+.83,.065,q),US.p(x0+.83,.10,q),.007,BLACK)
 FR=mat('frsteel','A3A7AA',.36,.65); FRD=mat('frdark','2A2D30',.5)
 E=Run((2.975,0),(0,1),(-1,0))
 # Unit codes and sizes are from the DIY Kitchens catalogue (diy-kitchens.com). Tall units are 2150 + 150 legs.
-def american():
-    # 910 fridge in a 1000 bay: 45 mm air each side, top box TB1036-1 brought forward, end panel to the next tall unit
-    E.b(1.0,1.02,0,.625,0,2.30,GREEN)
-    E.b(0,1.0,.28,.58,1.94,2.30,GREEN,0);E.front(0,1.0,1.94,2.30,.58,GREEN,None);E.handle('cup',0,1.0,1.94,1.96,.60)
-    E.b(.045,.955,.03,.65,.03,1.78,FRD,.004);E.b(.055,.945,.06,.62,0,.05,FRD)
-    E.b(.047,.528,.655,.73,.07,1.775,FR,.008);E.b(.534,.953,.655,.73,.07,1.775,FR,.008)
-    for q in(.493,.569):
+def american(o,inside):
+    # 910 fridge in a 1000 bay starting at o, top box TB1036-1 brought forward.
+    # inside: 20 mm end panels both sides under the top box, 25 mm air each side; otherwise one panel after the bay
+    if inside: E.b(o,o+.02,0,.625,0,1.94,GREEN);E.b(o+.98,o+1.0,0,.625,0,1.94,GREEN)
+    else: E.b(o+1.0,o+1.02,0,.625,0,2.30,GREEN)
+    E.b(o,o+1.0,.28,.58,1.94,2.30,GREEN,0);E.front(o,o+1.0,1.94,2.30,.58,GREEN,None);E.handle('cup',o,o+1.0,1.94,1.96,.60)
+    E.b(o+.045,o+.955,.03,.65,.03,1.78,FRD,.004);E.b(o+.055,o+.945,.06,.62,0,.05,FRD)
+    E.b(o+.047,o+.528,.655,.73,.07,1.775,FR,.008);E.b(o+.534,o+.953,.655,.73,.07,1.775,FR,.008)
+    for q in(o+.493,o+.569):
         cyl(E.p(q,.77,.62),E.p(q,.77,1.52),.011,STEEL,16)
         for z in(.66,1.48): cyl(E.p(q,.73,z),E.p(q,.77,z),.008,STEEL,12)
-    E.b(.645,.865,.728,.733,1.02,1.40,BLACK,.004);E.b(.670,.840,.7325,.7345,1.05,1.24,FRD,.003);E.b(.660,.850,.733,.745,1.035,1.05,STEEL,.002)
+    E.b(o+.645,o+.865,.728,.733,1.02,1.40,BLACK,.004);E.b(o+.670,o+.840,.7325,.7345,1.05,1.24,FRD,.003);E.b(o+.660,o+.850,.733,.745,1.035,1.05,STEEL,.002)
 OAKD=mat('oakd','C99F6C',.45);OAKR=mat('oakr','C99F6C',.45);REED=mat('reed','E8EFEC',.15)
 HOB=mat('hob','17181A',.62)
 FRUIT=[mat('ap%d'%i,c,.35) for i,c in enumerate(('A5452F','8C9A45','B0562F'))]
@@ -257,7 +259,13 @@ def hobrun(st,L,M,R,doors):
     a=st+L;b=a+M;e=b+R;HB=(a+b)/2
     E.b(st,4.365,0,.53,0,.15,GREEN);E.b(st,4.365,0,.625,.88,.91,Q,.003)
     with tag(splash='!upstand'): E.b(st,4.365,0,.012,.91,1.62,TILE,0)
-    E.b(st,4.365,0,.02,.91,1.01,Q,.002);E.b(a,b,0,.021,.911,1.50,Q,.002)
+    E.b(a,b,0,.021,.911,1.50,Q,.002)
+    with tag(upst='low'): E.b(st,4.365,0,.02,.91,1.01,Q,.002)
+    with tag(upst='hob|both'):   # full height quartz stops at whatever is above it
+        for w_,z in(('single|oak',1.50),('open',1.45),('cupboards|shelf|oakc',1.40)):
+            with tag(wall=w_): E.b(st,a,0,.0205,.911,z,Q,0)
+        for w_,z in(('single',1.50),('open|shelf',1.45),('cupboards|oak|oakc',1.40)):
+            with tag(wall=w_): E.b(b,4.365,0,.0205,.911,z,Q,0)
     E.base(a,b,'2',GREEN)   # doors, not drawers: the venting hob needs the space
     E.b(e,4.365,0,.6,.15,.88,GREEN)
     if doors:
@@ -274,7 +282,9 @@ def hobrun(st,L,M,R,doors):
     # pan, boards, jars, fruit, sockets
     p=E.p(HB-.205,.19,.918); lathe(p[0],p[1],p[2],[(.085,0),(.09,.01),(.09,.10),(.095,.103)],PAN,28); lathe(p[0],p[1],p[2]+.103,[(.095,0),(.08,.02),(.02,.03),(.02,.05)],PAN,28)
     cyl(E.p(st+.19,.05,1.065),E.p(st+.19,.067,1.067),.155,OAKZ,48);E.b(st+.31,st+.50,.055,.071,.91,1.24,OAKZ,.006)
-    E.b(a-.158,a-.012,.0,.02,1.10,1.186,WHITE);E.b(e-.158,e-.012,.0,.02,1.10,1.186,WHITE)
+    for u in(a-.158,e-.158):
+        with tag(upst='low'): E.b(u,u+.146,0,.018,1.10,1.186,WHITE)
+        with tag(upst='hob|both'): E.b(u,u+.146,0,.029,1.10,1.186,WHITE)
     if R>.7:
         for q,h in((.12,.17),(.25,.14),(.37,.11)):
             p=E.p(b+q,.13,.91); lathe(p[0],p[1],p[2],[(.045,0),(.048,.01),(.048,h),(.044,h+.005)],CER,28); cyl((p[0],p[1],p[2]+h),(p[0],p[1],p[2]+h+.018),.047,OAKZ,28)
@@ -342,9 +352,12 @@ for kind,st,o,sets_ in(('american',1.94,1.32,((.8,.8,.8),(1.0,.8,.6))),('both',2
             E.b(0,1.8,0,.53,0,.15,GREEN);E.b(0,1.8,0,.575,.15,2.30,GREEN,0)
             E.front(0,.6,.15,.87,.58,GREEN,'krt');E.front(0,.6,.87,2.30,.58,GREEN,'br1.15');larder(.6,1.2)
         else:
-            american();E.b(1.02,st,0,.53,0,.15,GREEN);E.b(1.02,st-.02,0,.575,.15,2.30,GREEN,0)
-            if kind=='american': E.front(1.02,1.32,.15,1.05,.58,GREEN,'krt',.065);E.front(1.02,1.32,1.05,2.30,.58,GREEN,'br1.25',.065)
-            else: larder(1.02,1.62)
+            american(.32 if kind=='american' else 0,kind=='american')
+            if kind=='american':   # 20 filler at the wall, 300 pull-out larder, fridge bay, ovens
+                E.b(0,.02,0,.60,0,2.30,GREEN);E.b(.02,.32,0,.53,0,.15,GREEN);E.b(.02,.32,0,.575,.15,2.30,GREEN,0)
+                E.front(.02,.32,.15,1.05,.58,GREEN,'krt',.065);E.front(.02,.32,1.05,2.30,.58,GREEN,'br1.25',.065)
+                E.b(1.32,st,0,.53,0,.15,GREEN);E.b(1.32,st-.02,0,.575,.15,2.30,GREEN,0)
+            else: E.b(1.02,st,0,.53,0,.15,GREEN);E.b(1.02,st-.02,0,.575,.15,2.30,GREEN,0);larder(1.02,1.62)
         ovens(o);E.b(st-.02,st,0,.60,0,2.30,GREEN);E.cornice(0,st,.60,2.30,H,GREEN)
         for i,(L_,M_,R_) in enumerate(sets_):
             with tag(units='equal' if i else 'fit|cupboards'):
@@ -380,7 +393,8 @@ def tap(R,u,d,z,m):
     for s_ in(-1,1): cyl(p(u,d,z+.09),p(u+s_*.06,d,z+.09),.009,m); cyl(p(u+s_*.055,d,z+.09),p(u+s_*.055,d+.045,z+.115),.0055,m)
 tap(Wr,1.415,.08,.91,BRASS)
 with tag(splash='!upstand'): Wr.b(0,2.565,0,.012,.91,1.175,TILE,0)
-Wr.b(0,2.565,0,.02,.91,1.01,Q,.002)
+with tag(upst='low|hob'): Wr.b(0,2.565,0,.02,.91,1.01,Q,.002)
+with tag(upst='both'): Wr.b(.50,2.33,0,.0205,.91,1.175,Q,0);Wr.b(0,.50,0,.0205,.91,1.50,Q,0);Wr.b(2.33,2.565,0,.0205,.91,1.50,Q,0)
 with tag(lamps='wall'): wall_lamp(Wr,.20,1.86)
 # slim larder on step wall
 cur[0]='slim'
@@ -481,7 +495,7 @@ sx,sy=-3.40+1.83,1.437-.835
 cyl((sx,sy,HU-.012),(sx,sy,HU+.001),.20,WHITE,64);cyl((sx,sy,HU-.014),(sx,sy,HU),.175,SUNP,64)
 # sockets/switches
 for y in(.14,.24): L.b(y-.043,y+.043,0,.008,1.05,1.136,WHITE)
-for u in(.22,): Wr.b(u-.073,u+.073,.0,.012,1.05,1.136,WHITE)
+for u in(.22,): Wr.b(u-.073,u+.073,.0,.028,1.05,1.136,WHITE)
 # exterior
 cur[0]='ext'
 box(-60,60,-60,80,-.7,-.6,GRASS,0);box(.6,2.35,4.74,5.64,-.6,-.03,CONC);box(.6,2.35,5.64,5.9,-.6,-.2,CONC);box(.6,2.35,5.9,6.15,-.6,-.37,CONC)

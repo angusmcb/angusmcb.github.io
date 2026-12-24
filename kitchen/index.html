@@ -48,7 +48,7 @@ const $=i=>document.getElementById(i);
 try{
 const T=await import('three');
 const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');
-const res=await fetch('kitchen-model.json'+(/angusmcb/.test(location.hostname)?'?v=7':''))/* raise v whenever the model changes, so phones fetch the new one */; if(!res.ok) throw Error('model '+res.status);
+const res=await fetch('kitchen-model.json'+(/angusmcb/.test(location.hostname)?'?v=9':''))/* raise v whenever the model changes, so phones fetch the new one */; if(!res.ok) throw Error('model '+res.status);
 const rd=res.body.getReader(),ch=[];let got=0;
 for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);got+=value.length;$('msg').textContent='Loading the model, '+(got/1e6).toFixed(1)+' MB'}
 const model=JSON.parse(await new Blob(ch).text());
@@ -84,7 +84,7 @@ const ME={brass:['Brass','#b08d55',.28,1],black:['Black','#1d1e20',.5,.3],nickel
 const FRC={steel:['Steel','#a3a7aa',.36,.65],black:['Black','#26282b',.35,.4],white:['White','#eeeeec',.3,0],cream:['Cream','#e9dfc6',.3,0]};
 const list=o=>Object.entries(o).map(([k,v])=>[k,v[0],v[1]]);
 const O={
- tall:{n:'Tall units',v:4,o:[['american','American fridge, pull-out larder, ovens'],['both','American fridge, full larder, ovens'],['integrated','Built-in fridge, full larder, ovens']]},
+ tall:{n:'Tall units',v:4,o:[['american','Pull-out larder, American fridge, ovens'],['both','American fridge, full larder, ovens'],['integrated','Built-in fridge, full larder, ovens']]},
  units:{n:'Hob side units',v:3,o:[['fit','Drawers both sides'],['equal','Extra-wide drawers by the ovens'],['cupboards','Cupboards both sides']]},
  fronts:{n:'Drawer fronts',v:3,o:[['2','Two, plus an internal drawer'],['3','Three']]},
  wall:{n:'Upper wall',v:3,o:[['cupboards','Cupboards'],['shelf','Half shelves'],['open','All open shelves'],['single','One long shelf'],['oak','Oak glass cabinet and long shelf'],['oakc','Oak glass cabinet and cupboard']]},
@@ -108,12 +108,13 @@ const O={
  light:{n:'Kitchen lights',v:1,o:[['globe','Glass globes'],['pendant','Pendants'],['spots','Spotlights'],['opal','Brass and white glass']]},
  ceil:{n:'Ceiling',o:[['white','White','#f7f5f0'],['match','Match walls']]},
  lamps:{n:'Wall lamps',v:3,o:[['none','None'],['wall','Brass swan neck']]},
- oakf:{n:'Oak glass doors',v:3,o:[['clear','Clear oil','#c79d6b'],['golden','Golden oil','#b9813f'],['dark','Dark oil','#6f4c30']]}
+ oakf:{n:'Oak glass doors',v:3,o:[['clear','Clear oil','#c79d6b'],['golden','Golden oil','#b9813f'],['dark','Dark oil','#6f4c30']]},
+ upst:{n:'Quartz behind the worktop',v:3,o:[['low','Low upstand, panel behind hob'],['hob','Full height, hob wall'],['both','Full height, both walls']]}
 };
-const CATS=[['Styles'],['Layout','tall','units','fronts','wall','side','laundry'],['Cabinet colours','cab','wallc','utilc','oakf'],['Doors and handles','door','handle','metal'],['Worktops','top','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Walls and lights','wallp','ceil','light','lamps'],['Fridge','fridge'],['Saved']];
-const D={tall:'american',units:'fit',fronts:'2',wall:'cupboards',side:'clear',laundry:'open',door:'classic',handle:'cup',metal:'brass',cab:'sage',wallc:'cream',utilc:'cream',wallp:'warm',top:'quartz',utop:'quartz',splash:'upstand',floor:'oak',ufloor:'stone',sink:'belfast',hood:'none',fridge:'steel',light:'globe',ceil:'white',lamps:'none',oakf:'clear'};
+const CATS=[['Styles'],['Layout','tall','units','fronts','wall','side','laundry'],['Cabinet colours','cab','wallc','utilc','oakf'],['Doors and handles','door','handle','metal'],['Worktops','top','upst','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Walls and lights','wallp','ceil','light','lamps'],['Fridge','fridge'],['Saved']];
+const D={tall:'american',units:'fit',fronts:'2',wall:'cupboards',side:'clear',laundry:'open',door:'classic',handle:'cup',metal:'brass',cab:'sage',wallc:'cream',utilc:'cream',wallp:'warm',top:'quartz',utop:'quartz',splash:'upstand',floor:'oak',ufloor:'stone',sink:'belfast',hood:'none',fridge:'steel',light:'globe',ceil:'white',lamps:'none',oakf:'clear',upst:'low'};
 // styles change the look and leave the layout alone
-const LOOK={...D};['tall','units','fronts','side','laundry'].forEach(k=>delete LOOK[k]);
+const LOOK={...D};['tall','units','fronts','side','laundry','upst'].forEach(k=>delete LOOK[k]);
 const RED={wallc:'match',metal:'brass',splash:'upstand',ceil:'match',lamps:'wall',wall:'oak'};
 const ST=[['Crimson and plaster','#93333f',{...RED,cab:'crimson',utilc:'crimson',top:'white',utop:'white',floor:'herrpale',ufloor:'match',handle:'knob',wallp:'plaster',sink:'white',light:'opal'}],
 ['Burgundy farmhouse','#70353b',{...RED,cab:'burgundy',utilc:'burgundy',top:'quartz',utop:'quartz',floor:'stone',ufloor:'match',handle:'bar',wallp:'plaster',sink:'fluted',light:'opal',fridge:'cream'}],
@@ -207,7 +208,7 @@ function unitList(){
   const hi=(a,x)=>add(a,{800:'FD8',900:'FD9'}[x]||'',x+' mm highline base');
   const wl=(a,x)=>add(a,{600:'TW6-2',800:'TW8'}[x]||'',x+' mm double wall unit, 900 high');
   const T='Tall units',H='Hob side',K='Sink side',U='Utility';
-  if(s.tall=='integrated')add(T,'IFHDT6','600 mm fridge freezer housing, 2150 high');else{add(T,'TB1036-1','1000 mm top box, 360 high, above the fridge');add(T,'','Tall end panel beside the fridge')}
+  if(s.tall=='integrated')add(T,'IFHDT6','600 mm fridge freezer housing, 2150 high');else{add(T,'TB1036-1','1000 mm top box, 360 high, above the fridge');add(T,'','Tall end panel beside the fridge',s.tall=='american'?2:1)}
   if(s.tall=='american')add(T,'POLDT3U','300 mm pull-out larder, 2150 high');else add(T,'TL6TU-1425','600 mm larder, 2150 high');
   add(T,'SOMHPDT','600 mm oven and microwave housing with drawers, 2150 high');add(T,'','Tall end panel beside the worktop');
   [0,2].forEach(i=>s.units=='cupboards'?hi(H,w[i]):dr(H,w[i]));add(H,{800:'FD8',900:'FD9'}[w[1]],w[1]+' mm highline base, under the hob');
@@ -225,6 +226,7 @@ function facts(k){
   if(k=='tall')return`Tall units ${st.toFixed(2)} m, hob side worktop ${(4.365-st).toFixed(2)} m`;
   if(k=='units')return(s.units=='cupboards'?'Cupboards ':'Drawers ')+`${w[0]} and ${w[2]} mm, ${w[1]} mm hob unit with doors`;
   if(k=='side')return s.side=='larder'?'600 mm wide, 300 mm deep. 1.4 m left to walk through':s.side=='shelves'?'170 mm deep shelves above the radiator':'Nothing on the radiator wall';
+  if(k=='upst')return s.upst=='low'?'100 mm upstand, taller panel behind the hob':`One height all along the hob wall, ${{single:600,oak:600,open:550}[s.wall]||500} mm`+(s.upst=='both'?'. Sink wall runs up to the window sill':'');
   if(k=='wall'&&s.wall=='single')return'One shelf in your wall colour. Least storage';
   if(k=='lamps'&&s.lamps=='wall'&&!['single','oak'].includes(s.wall))return'One lamp by the sink. Pick a long shelf in Layout to add two by the hob';
   if(k=='wall'&&/^oak/.test(s.wall))return`Reeded glass cabinet in the corner, ${w[2]} mm wide, 900 mm high`;
