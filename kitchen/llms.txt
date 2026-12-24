@@ -1,0 +1,15 @@
+# Shaker kitchen design
+
+> A 3D walkthrough and configurator for a shaker kitchen and utility room, with the design decisions so far. The main page is drawn by JavaScript, so read the files below instead.
+
+## Start here
+
+- [Design notes](https://angusmcb.com/kitchen/DESIGN.md): rooms, layout, decisions and reasons, references, open questions
+- [Instructions for AI agents](https://angusmcb.com/kitchen/AGENTS.md): how to make changes, and the rules
+- [Source code](https://github.com/angusmcb/angusmcb.github.io/tree/main/kitchen): repository angusmcb/angusmcb.github.io, folder kitchen
+
+## More
+
+- [How the code works](https://angusmcb.com/kitchen/README.md)
+- [Design notes as a web page, with pictures](https://angusmcb.com/kitchen/notes.html)
+- [Model source](https://angusmcb.com/kitchen/build_model.py): every wall, cabinet and appliance, in metres

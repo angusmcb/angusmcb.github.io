@@ -1,8 +1,13 @@
 <!DOCTYPE html>
+<!-- AI assistants and developers: this page is drawn by JavaScript. The design decisions, room sizes, layout and references
+     are in https://angusmcb.com/kitchen/DESIGN.md, instructions for making changes are in https://angusmcb.com/kitchen/AGENTS.md,
+     and the source is https://github.com/angusmcb/angusmcb.github.io in the kitchen folder. -->
 <html lang="en"><head><meta charset="utf-8">
 <title>Shaker kitchen walkthrough</title>
 <meta name="claude:search" content="A real-time 3D configurator for a shaker-style kitchen and utility room. Walk around, then choose between layouts, sinks, hoods, doors, handles, colours, worktops, tiles, floors and lights, start from a ready-made style, save designs and share them by link.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="alternate" type="text/markdown" title="Design notes" href="https://angusmcb.com/kitchen/DESIGN.md">
+<link rel="help" href="https://angusmcb.com/kitchen/llms.txt">
 <style>
 :root{--bg:#1d2a24;--ink:#f4f0e6;--on:#f4f0e6;--onink:#1d2a24}
 *{box-sizing:border-box;min-width:0}
@@ -13,6 +18,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Gill Sans","G
 #load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);padding:24px;z-index:3}
 #load h1{font-size:32px;line-height:1.05;margin:0 0 10px;font-weight:600}
 #load p{margin:0}
+#load #about{margin-top:28px;line-height:2.2}
+a{color:inherit}
+a.btn{display:flex;align-items:center;min-height:44px;padding:0 14px;flex:none;border:1px solid #f4f0e655;border-radius:4px;text-decoration:none}
+a.btn:focus-visible{outline:3px solid #d9a95b;outline-offset:2px}
 #bar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:6px 0 8px}
 .row{display:flex;gap:8px;overflow-x:auto;padding:4px 12px;scrollbar-width:none;touch-action:pan-x}
 .row::-webkit-scrollbar{display:none}
@@ -42,7 +51,7 @@ button:focus-visible,.pick:focus-within{outline:3px solid #d9a95b;outline-offset
 <div id="top"><div id="hint" role="status"></div><button id="undo" disabled>Undo</button><button id="hide" aria-expanded="true">Hide</button></div>
 <div id="pad" aria-hidden="true"><b></b></div>
 <div id="bar"><div class="row" id="opts"></div><div class="row" id="views"></div><div class="row" id="cats"></div></div>
-<div id="load"><h1>Shaker kitchen walkthrough</h1><p id="msg">Loading the model</p></div>
+<div id="load"><h1>Shaker kitchen walkthrough</h1><p id="msg">Loading the model</p><p id="about"><a href="https://angusmcb.com/kitchen/notes.html" target="_blank" rel="noopener">Design notes: layout, decisions and references</a><br><a href="https://github.com/angusmcb/angusmcb.github.io/tree/main/kitchen" target="_blank" rel="noopener">Source code and instructions for AI assistants</a></p></div>
 <script type="module">
 const $=i=>document.getElementById(i);
 try{
@@ -111,7 +120,7 @@ const O={
  oakf:{n:'Oak glass doors',v:3,o:[['clear','Clear oil','#c79d6b'],['golden','Golden oil','#b9813f'],['dark','Dark oil','#6f4c30']]},
  upst:{n:'Quartz behind the worktop',v:3,o:[['low','Low upstand, panel behind hob'],['hob','Full height, hob wall'],['both','Full height, both walls']]}
 };
-const CATS=[['Styles'],['Layout','tall','units','fronts','wall','side','laundry'],['Cabinet colours','cab','wallc','utilc','oakf'],['Doors and handles','door','handle','metal'],['Worktops','top','upst','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Walls and lights','wallp','ceil','light','lamps'],['Fridge','fridge'],['Saved']];
+const CATS=[['Styles'],['Layout','tall','units','fronts','wall','side','laundry'],['Cabinet colours','cab','wallc','utilc','oakf'],['Doors and handles','door','handle','metal'],['Worktops','top','upst','utop'],['Wall tiles','splash'],['Floors','floor','ufloor'],['Sink','sink'],['Walls and lights','wallp','ceil','light','lamps'],['Fridge','fridge'],['Save and about']];
 const D={tall:'american',units:'fit',fronts:'2',wall:'cupboards',side:'clear',laundry:'open',door:'classic',handle:'cup',metal:'brass',cab:'sage',wallc:'cream',utilc:'cream',wallp:'warm',top:'quartz',utop:'quartz',splash:'upstand',floor:'oak',ufloor:'stone',sink:'belfast',hood:'none',fridge:'steel',light:'globe',ceil:'white',lamps:'none',oakf:'clear',upst:'low'};
 // styles change the look and leave the layout alone
 const LOOK={...D};['tall','units','fronts','side','laundry','upst'].forEach(k=>delete LOOK[k]);
@@ -251,17 +260,19 @@ $('undo').onclick=()=>{if(!past.length)return;const n=past.pop();s=n;const l=pas
 
 // ---- menus
 const mk=(t,on,fn,col)=>{const b=document.createElement('button');if(col){b.className='sw';const i=document.createElement('i');i.style.background=col;b.append(i)}b.append(t);if(on!==null)b.setAttribute('aria-pressed',!!on);b.onclick=fn;return b};
+const lnk=(t,u)=>{const a=document.createElement('a');a.className='btn';a.textContent=t;a.href=u;a.target='_blank';a.rel='noopener';return a};
 const lab=t=>{const e=document.createElement('span');e.className='lab';e.textContent=t;return e};
 async function copy(t,ok){try{await navigator.clipboard.writeText(t);say(ok)}catch{say(t)}}
 const summary=()=>KEYS.map(k=>`${O[k].n}: ${O[k].o.find(o=>o[0]==s[k])?.[1]||s[k]}`).join('\n')+`\n${facts('tall')}\n${facts('units')}\n${HOME}#${code(s)}`;
 function menu(stay){const box=$('opts'),x=box.scrollLeft,out=[],[name,...ks]=CATS[cat];
   if(name=='Styles'){for(const[n,c,d]of ST){const want={...LOOK,...d};out.push(mk(n,Object.keys(want).every(k=>s[k]==want[k]),()=>change({...s,...want},n+'. Your layout is unchanged.'),c))}
     out.push(mk('Surprise me',null,()=>{const n={...s};for(const k in LOOK){const o=O[k].o.filter(x=>!O[k].skip?.includes(x[0]));n[k]=o[Math.random()*o.length|0][0]}change(n,'Random look. Tap Undo to go back.')}))}
-  else if(name=='Saved'){
+  else if(name=='Save and about'){
     out.push(mk('Save this design',null,()=>{let i=1;while(saved.some(x=>x.n=='Design '+i))i++;saved.push({n:'Design '+i,c:code(s)});say(keep()?`Saved as Design ${i} on this device`:'Saved until you close the page');menu()}),
       mk('Copy share link',null,()=>copy(HOME+'#'+code(s),'Link copied. It opens this exact design.')),mk('Copy DIY Kitchens unit list',null,()=>copy(unitText(),'Unit list copied. Paste it into a message or note.')),mk('Copy list of choices',null,()=>copy(summary(),'List copied')));
     if(saved.length){out.push(lab('Your designs'));for(const d of saved)out.push(mk(d.n,d.c==code(s),()=>change(decode(d.c),d.n)));
       const cur=saved.findIndex(d=>d.c==code(s));if(cur>=0)out.push(mk('Delete '+saved[cur].n,null,()=>{const n=saved.splice(cur,1)[0].n;keep();menu();say(n+' deleted')}))}
+    out.push(lab('About'),lnk('Design notes','https://angusmcb.com/kitchen/notes.html'),lnk('Source code','https://github.com/angusmcb/angusmcb.github.io/tree/main/kitchen'));
     out.push(lab('Start again'),mk('Reset everything',null,()=>change({...START},'Back to the starting design. Tap Undo to go back.')))}
   else for(const k of ks){if(ks.length>1||k=='splash')out.push(lab(O[k].n));
     if(O[k].c){const w=document.createElement('label'),i=document.createElement('input');w.className='pick';w.dataset.on=s[k][0]=='#';i.type='color';i.id='pick-'+k;i.value=s[k]=='match'?hex('cab',s.cab):hex(k,s[k]);i.setAttribute('aria-label',O[k].n+', any colour');i.onchange=()=>pick(k,i.value.toLowerCase());w.append('Any colour',i);O[k].pick=w}

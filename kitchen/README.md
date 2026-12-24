@@ -2,13 +2,16 @@
 
 A 3D design you can keep editing. Live page: https://angusmcb.com/kitchen/
 
+Start with [DESIGN.md](DESIGN.md) for the layout, decisions, references and open questions. AI agents should read [AGENTS.md](AGENTS.md).
+
 ## Carry on with Claude
 
-Give Claude this repository (the `kitchen` folder) and say what you want changed, for example:
-"This is a kitchen design. Read the README, change the hob side to three 800 mm drawer units, and publish the updated walkthrough."
+Give Claude this repository (the `kitchen` folder) and say what you want changed, for example: "Read kitchen/AGENTS.md, then make the hob wall quartz full height by default."
 
 ## Files
 
+- `DESIGN.md`: decisions so far. `notes.html` is the same as a web page, built by `make_notes.py`.
+- `images/`: pictures of the current design.
 - `index.html`: the browser configurator. `O` lists every choice, `ST` the ready-made styles, `V` the viewpoints, and `free` where you can walk.
 - `build_model.py`: the 3D model. Every cabinet, wall and appliance, in metres.
 - `kitchen-model.json`: generated from `build_model.py`, so don't edit it by hand.
@@ -43,7 +46,4 @@ All cabinets are DIY Kitchens sizes. `RUN` and `unitList` in `index.html` hold t
 
 ## Still to confirm
 
-- The utility was scaled from the plan and its 2.4 m ceiling is assumed. Measure both.
-- The fridge depth (730 mm plus handles) is a typical figure, not from a chosen model.
-- The architect's notes call for a wall or ceiling extract fan of 60 litres a second in the kitchen. The AEG hob is rated above this at every speed when ducted. Recirculating wouldn't extract to outside. Confirm with the architect.
-- The hob position differs from the architect's plan, and the oven needs its own supply in the tower.
+See [Still open](DESIGN.md#still-open) in the design notes.

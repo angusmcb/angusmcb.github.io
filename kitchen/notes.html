@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Kitchen design notes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Layout, decisions, references and open questions for a shaker kitchen and utility room.">
+<link rel="alternate" type="text/markdown" href="DESIGN.md">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f1ea,#231719);--ink:light-dark(#2b1a1c,#f3e8df);--red:light-dark(#8a2c38,#e79a9f);--line:light-dark(#d9c4b6,#4a3336)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Gill Sans","Gill Sans Nova",Calibri,system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:32px 20px 64px}
+h1{font-size:44px;line-height:1.05;margin:0 0 16px;color:var(--red)}
+h2{font-size:26px;line-height:1.2;margin:48px 0 12px;padding-top:20px;border-top:1px solid var(--line);color:var(--red)}
+p,li{max-width:68ch}li{margin:6px 0}ul{padding-left:20px}
+a{color:var(--red);overflow-wrap:anywhere}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px;margin:24px 0}
+figure{margin:0}img{width:100%;height:auto;display:block;border-radius:4px}figcaption{font-size:15px;margin-top:6px}
+</style></head><body><main>
+<h1>Kitchen design notes</h1>
+<p>What has been decided for this shaker kitchen and utility room, why, and what is still open. Last updated 24 December 2026.</p>
+<ul>
+<li><strong>Walk through it:</strong> <a href="https://angusmcb.com/kitchen/">https://angusmcb.com/kitchen/</a></li>
+<li><strong>Source code:</strong> <a href="https://github.com/angusmcb/angusmcb.github.io/tree/main/kitchen">https://github.com/angusmcb/angusmcb.github.io/tree/main/kitchen</a></li>
+<li><strong>Working on it with an AI:</strong> start with <a href="https://github.com/angusmcb/angusmcb.github.io/blob/main/kitchen/AGENTS.md">AGENTS.md</a></li>
+</ul>
+<h2>The design now</h2>
+<p><a href="https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-0">Open this exact design</a> or <a href="https://angusmcb.com/kitchen/#k2-0-0-0-4-0-0-0-2-0-15-0-16-9-1-1-12-11-0-2-0-0-3-1-1-0-1">the version with full-height quartz on the hob wall</a>.</p>
+<div class="pics"><figure><img src="images/hob-low-upstand.jpg" alt="Hob wall with crimson units, long shelf, brass lamps and oak glass cabinet in the corner" loading="lazy" width="1200" height="800"><figcaption>Hob wall with crimson units, long shelf, brass lamps and oak glass cabinet in the corner</figcaption></figure>
+<figure><img src="images/hob-full-height-quartz.jpg" alt="The same wall with quartz at one height all the way along" loading="lazy" width="1200" height="800"><figcaption>The same wall with quartz at one height all the way along</figcaption></figure>
+<figure><img src="images/sink.jpg" alt="Sink under the window, with garden doors to the right" loading="lazy" width="1200" height="800"><figcaption>Sink under the window, with garden doors to the right</figcaption></figure>
+<figure><img src="images/ovens-fridge-larder.jpg" alt="Ovens, American fridge freezer and pull-out larder" loading="lazy" width="1200" height="800"><figcaption>Ovens, American fridge freezer and pull-out larder</figcaption></figure>
+<figure><img src="images/from-dining.jpg" alt="Looking from the dining room to the garden doors" loading="lazy" width="1200" height="800"><figcaption>Looking from the dining room to the garden doors</figcaption></figure>
+<figure><img src="images/back-to-dining.jpg" alt="Looking back to the dining room" loading="lazy" width="1200" height="800"><figcaption>Looking back to the dining room</figcaption></figure>
+<figure><img src="images/layout-from-above.jpg" alt="Both rooms from above" loading="lazy" width="1200" height="800"><figcaption>Both rooms from above</figcaption></figure>
+<figure><img src="images/utility.jpg" alt="Utility worktop, sink and stacked laundry" loading="lazy" width="1200" height="800"><figcaption>Utility worktop, sink and stacked laundry</figcaption></figure>
+<figure><img src="images/utility-boot-storage.jpg" alt="Utility pegs, shelf and boot rack" loading="lazy" width="1200" height="800"><figcaption>Utility pegs, shelf and boot rack</figcaption></figure></div>
+<h2>The rooms</h2>
+<p>Sizes come from the architect's plans, drawings BW02A and BW04A (revision A, October 2026). The drawings are not in this repository because they are the architect's copyright and show private details. Ask the owner for them.</p>
+<ul>
+<li><strong>Kitchen:</strong> 4365 mm long. 2975 mm wide at the garden end, narrowing to 2335 mm for the 1800 mm nearest the dining room. Ceiling 2450 mm.</li>
+<li><strong>Sink wall:</strong> 2565 mm of run, with a window 1800 x 900 mm and its sill at 1200 mm.</li>
+<li><strong>Garden end:</strong> French doors in a 1600 mm opening. <strong>Dining end:</strong> a 1700 mm wide opening.</li>
+<li><strong>Hob wall:</strong> 4365 mm, no windows. It is an outside wall.</li>
+<li><strong>Utility:</strong> about 3.68 x 1.67 m, scaled from the plan because no sizes are written on it. The 2.4 m ceiling is assumed. It has an outside door, a sliding door to the dining room and a sun tunnel.</li>
+</ul>
+<h2>Layout</h2>
+<p>All cabinets are DIY Kitchens sizes. Tall units are 2300 mm high with legs. The website's <strong>Saved</strong> menu copies the full unit list with codes.</p>
+<ul>
+<li><strong>Hob wall, from the dining end:</strong> 20 mm filler, 300 pull-out larder (POLDT3U), 1000 fridge bay with an end panel each side and a top box (TB1036-1), 600 oven and microwave housing (SOMHPDT), end panel, 800 drawers (P2ID1-8), 800 hob unit with doors (FD8), 800 drawers (P2ID1-8), 25 mm filler.</li>
+<li><strong>Above the hob wall:</strong> a long shelf in the wall colour, then an 800 mm glass-fronted cabinet in the corner by the garden doors.</li>
+<li><strong>Sink wall, from the dining end:</strong> 15 mm filler, 400 bins (FDB4-40GSH), 600 dishwasher, 800 sink unit, 150 towel rail (FDPOTR15), 600 drawers (P2ID1-6). The sink is centred on the window.</li>
+<li><strong>Utility, from the outside door:</strong> 600 broom unit (BU6T), 600 drawers (P2ID1-6), 600 sink unit (SBF6), two 600 base units, then washer and dryer stacked between end panels. Pegs, a shelf and an open boot rack face them.</li>
+</ul>
+<h2>Decisions and reasons</h2>
+<p>What the owner asked for:</p>
+<ul>
+<li>Shaker style, making the best use of the space.</li>
+<li><strong>Oven and microwave in a tall unit</strong>, not under the hob.</li>
+<li><strong>American fridge freezer, 910 mm wide.</strong> The owner chose this with a 300 mm pull-out larder over a full 600 mm larder, which would cost worktop.</li>
+<li><strong>Pull-out larder on the dining side of the fridge.</strong> This also keeps the fridge doors clear of the wall.</li>
+<li><strong>No slim larder on the radiator wall.</strong> It was tried and removed to keep that end open.</li>
+<li><strong>Drawer units with two fronts and a hidden internal drawer.</strong></li>
+<li><strong>All units from the DIY Kitchens catalogue.</strong> This replaced earlier made-to-measure widths.</li>
+<li><strong>Quartz upstands and a quartz panel behind the hob</strong>, with the option of one height all the way along.</li>
+<li><strong>Self-venting hob: AEG 6000 SaphirMatt 70 cm.</strong> Model TCH74B01FZ is assumed from the owner's description. There is no cooker hood.</li>
+<li><strong>Oak and reeded glass doors</strong> on the cabinet to the left of the hob, in the corner.</li>
+<li><strong>Look based on two reference kitchens</strong> (below): deep red, plaster pink and brass.</li>
+</ul>
+<p>What followed from those:</p>
+<ul>
+<li>The hob unit has doors, because DIY Kitchens say most venting hobs don't work above drawers.</li>
+<li>The fridge has 25 mm of air each side, in line with DIY Kitchens advice.</li>
+<li>There is no island: the aisle is 1.73 m wide.</li>
+<li>The utility shoe cabinet became an open rack, because nothing found in the catalogue is shallow enough.</li>
+<li>The Etsy listing is for doors only, so they go on an open wall unit (TOW8).</li>
+</ul>
+<h2>References</h2>
+<p>Reference photos belong to the people who took them, so they are linked and described here, not copied.</p>
+<ul>
+<li><strong><a href="https://www.instagram.com/restoringnumberfour/">@restoringnumberfour on Instagram</a></strong>, the "...After" photo. Burgundy shaker units, plaster-pink walls and ceiling, fluted Belfast sink, brass bridge tap and small brass handles, pale quartz with a low upstand and a taller panel behind the hob, brass wall lamp with a white glass shade, stone floor.</li>
+<li><strong><a href="https://www.instagram.com/twentysixthecrescent/">@twentysixthecrescent on Instagram</a></strong>, the "How to create bespoke kitchen on a budget" post. Crimson units with small brass knobs, white worktop, one long shelf painted like the wall, no upper cupboards, plaster-pink walls and ceiling, pale wood floor and oak furniture.</li>
+<li><strong><a href="https://www.etsy.com/uk/listing/4490661205/cabinet-doors-solid-oak-reeded-glass">Oak and reeded glass doors on Etsy</a></strong>, listing 4490661205.</li>
+<li><strong><a href="https://www.aeg.co.uk/kitchen/cooking/cooker-hoods/combo-hob-hood/tch74b01fz/">AEG TCH74B01FZ hob</a></strong>: 710 x 520 mm, 225 mm deep, 220 mm air outlet.</li>
+<li><strong>DIY Kitchens:</strong> <a href="https://advice.diy-kitchens.com/customer-questions/kitchen-unit-widths-available/">unit widths</a>, <a href="https://advice.diy-kitchens.com/customer-questions/box-in-american-fridge-freezer/">boxing in an American fridge</a>, <a href="https://advice.diy-kitchens.com/customer-questions/different-types-pan-drawers/">hobs above drawers</a>, <a href="https://www.diy-kitchens.com/kitchen-units/base/pan-and-multi-drawer/800mm-2-pan-drawer-1-internal-drawer-unit-p2id1-8">two drawers plus internal drawer</a>.</li>
+</ul>
+<h2>Still open</h2>
+<ul>
+<li>Measure the utility and its ceiling height.</li>
+<li>Ask the architect to approve the venting hob. Their notes call for a wall or ceiling fan of 60 litres a second. The AEG hob is rated above that when ducted outside, but recirculating would not meet it.</li>
+<li>The hob is not where the architect drew it, and the ovens need their own electrical supply in the tall unit.</li>
+<li>Confirm the hob model and choose the fridge. Its 730 mm depth is a typical figure.</li>
+<li>The sink wall has only 15 mm to spare. Measure after plastering. The 150 mm towel rail unit can become a filler.</li>
+<li>Ask the Etsy seller for doors 895 x 397 mm, and about hinges. The cabinet side facing the hob needs an oak panel.</li>
+<li>Not chosen yet: DIY Kitchens door range and paint colour, quartz, sink style, handles, floor, and low or full-height quartz. The site shows one option for each.</li>
+<li>Colours on screen are approximate.</li>
+</ul>
+</main></body></html>
