@@ -47,7 +47,7 @@ GREEN=mat('green','6F7F6C',.42); CREAM=mat('cream','E9E4D8',.42); WALL=mat('wall
 WALLU=mat('wallu','E9E4D8',.42); UTIL=mat('util','E9E4D8',.42); CARC=mat('carc','D8D2C4',.6); BRASS=mat('brass','B08D55',.28,1); STEEL=mat('steel','B9BBBD',.25,1); CER=mat('cer','F6F4EF',.12,coat=.5)
 BLACK=mat('blk','0B0C0E',.08,coat=.6); GREY=mat('upvc','4A4F54',.4); WHITE=mat('white','F2F2F0',.3); RING=mat('ring','55585C',.3)
 SKIRT=mat('sk','F3F0E9',.4); CONC=mat('conc','A8A6A0',.9); GLOW=mat('glow','FFE6C4',.5,emit=5); SUNP=mat('sunp','F4F8FF',.5,emit=9)
-OAK=wood('oak','C99F6C','9C7143','Y'); OAKX=wood('oakx','C99F6C','9C7143','X'); UTOP=wood('utop','C99F6C','9C7143','X'); OAKZ=wood('oakz','C08F5A','8A6038','Z')
+OAK=wood('oak','C99F6C','9C7143','Y'); OAKX=wood('oakx','C99F6C','9C7143','X'); UTOP=wood('utop','C99F6C','9C7143','X'); OPAL=mat('opal','F7F3EA',.2,emit=.4); PAN=mat('pan','8FA58F',.25); OAKZ=wood('oakz','C08F5A','8A6038','Z')
 FLOOR=tiles('floor','YXZ','C7A276','AE8456','6B4E32',1.8,.18,.0016,.42,.37,.3,.001,True)
 SLATE=tiles('slate','XYZ','B9B3A6','A69F92','8E887C',.6,.4,.004,.5,.5,.5)
 TILE=tiles('tile','YZX','F2EEE4','E2DCCD','D2CCBF',.2,.0655,.0022,.12,.5,.6)
@@ -58,11 +58,11 @@ t.links.new(tr.outputs[0],x.inputs[1]);t.links.new(g.outputs[0],x.inputs[2]);t.l
 LEAF=mat('leaf','4F6B3C',.5); GRASS=mat('grass','66744A',1); PINE=mat('pine','34462F',1); LINEN=mat('linen','CFC5B2',.95); POT=mat('pot','B9A58A',.8)
 groups={}; cur=['base']; TG={}
 class tag:
-    '''with tag(sink='belfast'): ... marks everything built inside as belonging to that option. Use 'a|b' for either.'''
+    '''with tag(sink='belfast'): ... marks everything built inside as belonging to that option. Use 'a|b' for either, '!a' for anything but a.'''
     def __init__(s,**k): s.k=k
     def __enter__(s): s.old=dict(TG); TG.update(s.k)
     def __exit__(s,*a): TG.clear(); TG.update(s.old)
-DEFAULT=dict(tall='american',units='fit',fronts='2',door='classic',wall='cupboards',hood='mantel',sink='belfast',side='clear',handle='cup',light='globe',laundry='open')
+DEFAULT=dict(tall='american',units='fit',fronts='2',door='classic',wall='cupboards',hood='none',sink='belfast',side='clear',handle='cup',light='globe',laundry='open',splash='upstand',lamps='none')
 def add(ob,m,name=None):
     if m: ob.data.materials.append(m)
     if TG: ob['tg']='&'.join(f'{k}={v}' for k,v in sorted(TG.items()))
@@ -110,6 +110,7 @@ class Run:
         a,b=s.p(u0,d0,z0),s.p(u1,d1,z1); return box(a[0],b[0],a[1],b[1],z0,z1,m,bv)
     def front(s,u0,u1,z0,z1,d,m,h=None,rail=.075):
         g=.0015;u0+=g;u1-=g;z0+=g;z1-=g;t=.02
+        rail=min(rail,(u1-u0)*.3)
         def panel(rail):
             r=min(rail,(z1-z0)*.27)
             s.b(u0,u0+rail,d,d+t,z0,z1,m);s.b(u1-rail,u1,d,d+t,z0,z1,m);s.b(u0+rail,u1-rail,d,d+t,z0,z0+r,m);s.b(u0+rail,u1-rail,d,d+t,z1-r,z1,m)
@@ -117,7 +118,7 @@ class Run:
         if rail>=.1: panel(rail)
         else:
             with tag(door='classic'): panel(rail)
-            with tag(door='slim'): panel(.05)
+            with tag(door='slim'): panel(min(.05,rail))
         if h: s.handle(h,u0,u1,z0,z1,d+t)
     def handle(s,h,u0,u1,z0,z1,f):
         def knob(u,z): cyl(s.p(u,f,z),s.p(u,f+.018,z),.006,BRASS,12); cyl(s.p(u,f+.016,z),s.p(u,f+.028,z),.0155,BRASS,20)
@@ -175,8 +176,8 @@ for x in(.72,2.02):
 def chair(x,y,s):
     box(x-.21,x+.21,y-.2,y+.2,.44,.47,OAKX,.01)
     for i in(-.18,.15):
-        box(x+i,x+i+.03,y+s*.17,y+s*.2,0,.9,GREEN); box(x+i,x+i+.03,y-s*.2,y-s*.17,0,.44,GREEN)
-    for z in(.6,.72,.84): box(x-.18,x+.18,y+s*.175,y+s*.195,z,z+.05,GREEN)
+        box(x+i,x+i+.03,y+s*.17,y+s*.2,0,.9,OAKX); box(x+i,x+i+.03,y-s*.2,y-s*.17,0,.44,OAKX)
+    for z in(.6,.72,.84): box(x-.18,x+.18,y+s*.175,y+s*.195,z,z+.05,OAKX)
 for x in(1.05,1.75): chair(x,-1.32,1); chair(x,-2.55,-1)
 lathe(1.4,-1.92,.755,[(.05,0),(.08,.05),(.075,.13),(.04,.18),(.045,.2)],CER)
 # skirtings
@@ -224,18 +225,20 @@ for q in(.93,1.17): cyl(US.p(x0+.83,.065,q),US.p(x0+.83,.10,q),.007,BLACK)
 # ---- EAST RUN
 FR=mat('frsteel','A3A7AA',.36,.65); FRD=mat('frdark','2A2D30',.5)
 E=Run((2.975,0),(0,1),(-1,0))
+# Unit codes and sizes are from the DIY Kitchens catalogue (diy-kitchens.com). Tall units are 2150 + 150 legs.
 def american():
-    # 910 wide, 1780 high, 730 deep, 20 mm air each side and 50 mm above
-    E.b(0,.02,0,.625,0,2.30,GREEN);E.b(.97,.99,0,.625,0,2.30,GREEN)
-    E.b(.02,.97,0,.58,1.83,2.30,GREEN,0);E.front(.02,.495,1.83,2.30,.58,GREEN,'krb');E.front(.495,.97,1.83,2.30,.58,GREEN,'klb')
-    E.b(.04,.95,.03,.65,.03,1.78,FRD,.004);E.b(.05,.94,.06,.62,0,.05,FRD)
-    E.b(.042,.523,.655,.73,.07,1.775,FR,.008);E.b(.529,.948,.655,.73,.07,1.775,FR,.008)
-    for q in(.488,.564):
+    # 910 fridge in a 1000 bay: 45 mm air each side, top box TB1036-1 brought forward, end panel to the next tall unit
+    E.b(1.0,1.02,0,.625,0,2.30,GREEN)
+    E.b(0,1.0,.28,.58,1.94,2.30,GREEN,0);E.front(0,1.0,1.94,2.30,.58,GREEN,None);E.handle('cup',0,1.0,1.94,1.96,.60)
+    E.b(.045,.955,.03,.65,.03,1.78,FRD,.004);E.b(.055,.945,.06,.62,0,.05,FRD)
+    E.b(.047,.528,.655,.73,.07,1.775,FR,.008);E.b(.534,.953,.655,.73,.07,1.775,FR,.008)
+    for q in(.493,.569):
         cyl(E.p(q,.77,.62),E.p(q,.77,1.52),.011,STEEL,16)
         for z in(.66,1.48): cyl(E.p(q,.73,z),E.p(q,.77,z),.008,STEEL,12)
-    E.b(.640,.860,.728,.733,1.02,1.40,BLACK,.004);E.b(.665,.835,.7325,.7345,1.05,1.24,FRD,.003);E.b(.655,.845,.733,.745,1.035,1.05,STEEL,.002)
+    E.b(.645,.865,.728,.733,1.02,1.40,BLACK,.004);E.b(.670,.840,.7325,.7345,1.05,1.24,FRD,.003);E.b(.660,.850,.733,.745,1.035,1.05,STEEL,.002)
+FRUIT=[mat('ap%d'%i,c,.35) for i,c in enumerate(('A5452F','8C9A45','B0562F'))]
 def larder(u0,u1):
-    k=(u0+u1)/2;E.front(u0,k,.15,2.30,.58,GREEN,'br1.15');E.front(k,u1,.15,2.30,.58,GREEN,'bl1.15')
+    E.front(u0,u1,.15,.87,.58,GREEN,'krt');E.front(u0,u1,.87,2.30,.58,GREEN,'br1.15')
 def ovens(o):
     E.front(o,o+.6,.15,.45,.58,GREEN,'cup');E.front(o,o+.6,.45,.75,.58,GREEN,'cup')
     E.front(o,o+.3,1.755,2.30,.58,GREEN,'krb');E.front(o+.3,o+.6,1.755,2.30,.58,GREEN,'klb')
@@ -247,26 +250,33 @@ def ovens(o):
         zh=z1-ctl-.045
         cyl(E.p(o+.05,.655,zh),E.p(o+.55,.655,zh),.009,STEEL,14)
         for q in(.08,.52): cyl(E.p(o+q,.61,zh),E.p(o+q,.655,zh),.007,STEEL,12)
-def hobrun(st,HB):
-    # st = where the tall units end, HB = hob centre
-    E.b(st,4.365,0,.53,0,.15,GREEN);E.b(st,4.365,0,.625,.88,.91,Q,.003);E.b(st,4.365,0,.012,.91,1.62,TILE,0)
-    w=round((4.30-st-.9)/2,3);a=st+w;b=a+.9
-    with tag(units='fit|cupboards'): E.base(a,b,'d3',GREEN);E.b(4.30,4.365,0,.6,.15,.88,GREEN)
-    with tag(units='fit'): E.base(st,a,'d3',GREEN);E.base(b,4.30,'d3',GREEN)
-    with tag(units='cupboards'): E.base(st,a,'2',GREEN);E.base(b,4.30,'2',GREEN)
-    with tag(units='equal'):
-        w=.8 if st<2 else .7
-        for i in range(3): E.base(st+i*w,st+i*w+w,'d3',GREEN)
-        e=st+3*w
-        if 4.365-e>.15: E.base(e,e+.15,'1l',GREEN);e+=.15
-        E.b(e,4.365,0,.6,.15,.88,GREEN)
-    E.b(HB-.29,HB+.29,.055,.565,.91,.916,BLACK,.002)
-    for u,d,r in((HB-.15,.18,.075),(HB-.15,.43,.095),(HB+.14,.18,.095),(HB+.14,.43,.075)):
+def hobrun(st,L,M,R,doors):
+    # st = where the tall units end; L, M, R = unit widths, M is the hob unit
+    a=st+L;b=a+M;e=b+R;HB=(a+b)/2
+    E.b(st,4.365,0,.53,0,.15,GREEN);E.b(st,4.365,0,.625,.88,.91,Q,.003)
+    with tag(splash='!upstand'): E.b(st,4.365,0,.012,.91,1.62,TILE,0)
+    E.b(st,4.365,0,.02,.91,1.01,Q,.002);E.b(a,b,0,.021,.911,1.50,Q,.002)
+    E.base(a,b,'2',GREEN)   # doors, not drawers: the venting hob needs the space
+    E.b(e,4.365,0,.6,.15,.88,GREEN)
+    if doors:
+        with tag(units='fit'): E.base(st,a,'d3',GREEN);E.base(b,e,'d3',GREEN)
+        with tag(units='cupboards'): E.base(st,a,'2',GREEN);E.base(b,e,'2',GREEN)
+    else: E.base(st,a,'d3',GREEN);E.base(b,e,'d3',GREEN)
+    # 80 cm venting induction hob
+    E.b(HB-.40,HB+.40,.055,.577,.91,.916,BLACK,.002)
+    E.b(HB-.055,HB+.055,.17,.46,.916,.919,RING,.002)
+    for i in range(9): E.b(HB-.045,HB+.045,.19+i*.029,.20+i*.029,.919,.9205,BLACK,0)
+    for u,d,r in((HB-.22,.19,.085),(HB-.22,.43,.095),(HB+.22,.19,.095),(HB+.22,.43,.085)):
         p=E.p(u,d,.9165); tube([(p[0]+r,p[1],p[2]),(p[0],p[1]+r,p[2]),(p[0]-r,p[1],p[2]),(p[0],p[1]-r,p[2])],.0009,RING,True)
-    # pan, boards, sockets
-    p=E.p(HB-.15,.18,.918); lathe(p[0],p[1],p[2],[(.085,0),(.09,.01),(.09,.10),(.095,.103)],GREEN,28); lathe(p[0],p[1],p[2]+.103,[(.095,0),(.08,.02),(.02,.03),(.02,.05)],GREEN,28)
-    cyl(E.p(st+.19,.045,1.065),E.p(st+.19,.062,1.067),.155,OAKZ,48);E.b(st+.31,st+.54,.05,.066,.91,1.24,OAKZ,.006)
-    E.b(st+.577,st+.723,.012,.02,1.10,1.186,WHITE)
+    # pan, boards, jars, fruit, sockets
+    p=E.p(HB-.22,.19,.918); lathe(p[0],p[1],p[2],[(.085,0),(.09,.01),(.09,.10),(.095,.103)],PAN,28); lathe(p[0],p[1],p[2]+.103,[(.095,0),(.08,.02),(.02,.03),(.02,.05)],PAN,28)
+    cyl(E.p(st+.19,.05,1.065),E.p(st+.19,.067,1.067),.155,OAKZ,48);E.b(st+.31,st+.50,.055,.071,.91,1.24,OAKZ,.006)
+    E.b(a-.158,a-.012,.0,.02,1.10,1.186,WHITE);E.b(e-.158,e-.012,.0,.02,1.10,1.186,WHITE)
+    if R>.7:
+        for q,h in((.12,.17),(.25,.14),(.37,.11)):
+            p=E.p(b+q,.13,.91); lathe(p[0],p[1],p[2],[(.045,0),(.048,.01),(.048,h),(.044,h+.005)],CER,28); cyl((p[0],p[1],p[2]+h),(p[0],p[1],p[2]+h+.018),.047,OAKZ,28)
+    p=E.p(e-.2,.32,.91); lathe(p[0],p[1],p[2],[(.05,0),(.06,.01),(.13,.075),(.135,.08),(.125,.075),(.05,.015)],POT,32)
+    for i,(dx,dy) in enumerate(((0,.04),(.05,-.03),(-.05,-.03))): ball(p[0]+dx,p[1]+dy,.98,.036,FRUIT[i])
 def crockery(R,u0,u1,d,z):
     k=0;u=u0+.12
     while u<u1-.1:
@@ -278,45 +288,47 @@ def crockery(R,u0,u1,d,z):
             for i in range(2): lathe(p[0],p[1],p[2]+i*.05,[(.035,0),(.07,.055),(.073,.06),(.066,.056)],CER,24)
         else: lathe(p[0],p[1],p[2],[(.04,0),(.055,.05),(.05,.10),(.03,.14)],GREEN,20)
         k+=1;u+=.2
-def wallrun(st,HB):
-    A,B=HB-.45,HB+.45
-    E.b(st,4.365,0,.010,1.62,2.449,TILE,0)
+def wall_lamp(R,u,z):
+    # swan neck: brass plate and arm, white glass shade
+    p=R.p; cyl(p(u,0,z),p(u,.018,z),.045,BRASS,28)
+    tube([p(u,.015,z),p(u,.08,z+.035),p(u,.15,z+.05),p(u,.19,z+.02),p(u,.19,z-.02)],.007,BRASS)
+    q=p(u,.19,z-.09); cyl((q[0],q[1],q[2]+.045),(q[0],q[1],q[2]+.08),.02,BRASS,20)
+    lathe(q[0],q[1],q[2],[(.115,0),(.095,.02),(.05,.042),(.022,.052)],OPAL,36); ball(q[0],q[1],q[2]+.012,.026,GLOW,16)
+def wallrun(st,L,M,R):
+    # wall units are 900 high, 300 deep, tops level with the tall units; nothing above the hob
+    A=st+L;B=A+M;e=B+R
+    with tag(splash='!upstand'): E.b(st,4.365,0,.010,1.62,2.449,TILE,0)
     def cups(u0,u1):
-        E.b(u0,u1,.012,.33,1.45,2.30,WALLU,0);m=(u0+u1)/2;E.front(u0,m,1.45,2.30,.33,WALLU,'krb');E.front(m,u1,1.45,2.30,.33,WALLU,'klb');E.cornice(u0,u1,.35,2.30,H,WALLU);E.b(u0+.05,u1-.05,.2,.215,1.443,1.449,GLOW,0)
+        E.b(u0,u1,.012,.32,1.40,2.30,WALLU,0);m=(u0+u1)/2;E.front(u0,m,1.40,2.30,.32,WALLU,'krb');E.front(m,u1,1.40,2.30,.32,WALLU,'klb');E.cornice(u0,u1,.34,2.30,H,WALLU);E.b(u0+.05,u1-.05,.2,.215,1.393,1.399,GLOW,0)
     def shelves(u0,u1):
         for z in(1.45,1.86):
             E.b(u0,u1,.012,.25,z,z+.035,OAK,.003); crockery(E,u0,u1,.13,z+.035)
             for q in(u0+.1,u1-.1): E.b(q-.008,q+.008,.012,.20,z-.012,z,BRASS)
     with tag(wall='cupboards|shelf'): cups(st,A)
-    with tag(wall='open'): shelves(st+.02,A-.04)
-    with tag(wall='cupboards'): cups(B,4.30);E.b(4.30,4.365,0,.35,1.45,H-.001,WALLU)
-    with tag(wall='shelf|open'): shelves(B+.04,4.365)
-    with tag(hood='mantel'):
-        E.b(A,B,.012,.44,1.72,2.30,WALLU);E.b(A-.03,B+.03,.012,.50,1.66,1.72,WALLU,.004);E.b(A-.015,B+.015,.012,.47,1.60,1.66,WALLU,.004);E.cornice(A,B,.42,2.30,H,WALLU);E.b(HB-.33,HB+.33,.08,.38,1.595,1.601,STEEL);E.front(A+.06,B-.06,1.76,2.30,.425,WALLU,None,.08)
-    with tag(hood='chimney'):
-        E.b(A+.004,B-.004,.012,.50,1.62,1.665,STEEL,.003);E.b(HB-.14,HB+.14,.012,.27,1.665,2.449,STEEL,.002)
-        vs=[];K=10
-        for i in range(K+1):
-            t=(1-i/K)**2.2
-            vs+=[E.p(u,d,1.665+i*.014) for u,d in((HB-.14-.30*t,.012),(HB+.14+.30*t,.012),(HB+.14+.30*t,.27+.22*t),(HB-.14-.30*t,.27+.22*t))]
-        for a_,b_ in((1,2),(2,3),(3,0)):   # each side is its own smooth strip
-            me=bpy.data.meshes.new('h');me.from_pydata([v for i in range(K+1) for v in(vs[i*4+a_],vs[i*4+b_])],[],[(i*2+1,i*2,i*2+2,i*2+3) for i in range(K)]);me.shade_smooth();ob=bpy.data.objects.new('h',me);C.objects.link(ob);add(ob,STEEL)
-        E.b(HB-.06,HB+.06,.50,.502,1.632,1.652,BLACK,0)
-    with tag(hood='hidden'):
-        E.b(A,B,.012,.33,1.62,2.30,WALLU,0);E.front(A,HB,1.62,2.30,.33,WALLU,'krb');E.front(HB,B,1.62,2.30,.33,WALLU,'klb');E.cornice(A,B,.35,2.30,H,WALLU);E.b(A+.02,B-.02,.03,.36,1.585,1.62,STEEL,.002)
-for kind,st,o in(('american',1.89,1.29),('integrated',1.8,1.2),('both',2.19,1.59)):
-    HB=st+(4.30-st)/2
+    with tag(wall='open'): shelves(st+.02,A-.02)
+    with tag(wall='cupboards'): cups(B,e);E.b(e,4.365,0,.34,1.40,H-.001,WALLU)
+    with tag(wall='shelf|open'): shelves(B+.02,4.36)
+    with tag(wall='single'):
+        E.b(st+.005,4.364,0,.21,1.50,1.55,WALL,.003); crockery(E,st+.24,A+.1,.11,1.55); crockery(E,B-.1,4.10,.11,1.55)
+        for k,(a_,c) in enumerate(((st+.05,'2F6E73'),(4.15,'E9DCC6'))):
+            E.b(a_,a_+.17,.03,.045,1.55,1.79,OAKZ,.002);E.b(a_+.015,a_+.155,.045,.047,1.565,1.775,ART[k],0)
+        with tag(lamps='wall'): wall_lamp(E,A-.05,2.02);wall_lamp(E,B+.05,2.02)
+ART=[mat('art0','2F6E73',.8),mat('art1','E9DCC6',.8)]
+for kind,st,o,sets_ in(('american',1.94,1.32,((.8,.8,.8),(1.0,.8,.6))),('both',2.24,1.62,((.6,.9,.6),(.8,.8,.5))),('integrated',1.82,1.2,((.8,.9,.8),(1.0,.9,.6)))):
     with tag(tall=kind):
         cur[0]='east'
         if kind=='integrated':
             E.b(0,1.8,0,.53,0,.15,GREEN);E.b(0,1.8,0,.575,.15,2.30,GREEN,0)
-            E.front(0,.6,.15,.78,.58,GREEN,'krt');E.front(0,.6,.78,2.30,.58,GREEN,'br1.15');larder(.6,1.2)
+            E.front(0,.6,.15,.87,.58,GREEN,'krt');E.front(0,.6,.87,2.30,.58,GREEN,'br1.15');larder(.6,1.2)
         else:
-            american();E.b(.99,st,0,.53,0,.15,GREEN);E.b(.99,st,0,.575,.15,2.30,GREEN,0)
-            if kind=='american': E.front(.99,1.29,.15,2.30,.58,GREEN,'br1.15',.065)
-            else: larder(.99,1.59)
-        ovens(o);E.cornice(0,st,.60,2.30,H,GREEN);hobrun(st,HB)
-        cur[0]='wallunitsE';wallrun(st,HB)
+            american();E.b(1.02,st,0,.53,0,.15,GREEN);E.b(1.02,st-.02,0,.575,.15,2.30,GREEN,0)
+            if kind=='american': E.front(1.02,1.32,.15,1.05,.58,GREEN,'krt',.065);E.front(1.02,1.32,1.05,2.30,.58,GREEN,'br1.25',.065)
+            else: larder(1.02,1.62)
+        ovens(o);E.b(st-.02,st,0,.60,0,2.30,GREEN);E.cornice(0,st,.60,2.30,H,GREEN)
+        for i,(L_,M_,R_) in enumerate(sets_):
+            with tag(units='equal' if i else 'fit|cupboards'):
+                cur[0]='east';hobrun(st,L_,M_,R_,not i)
+                cur[0]='wallunitsE';wallrun(st,L_,M_,R_)
 # ---- WEST RUN
 cur[0]='west'
 Wr=Run((0,1.8),(0,1),(1,0))
@@ -324,13 +336,15 @@ Wr.b(0,2.565,0,.53,0,.15,GREEN);Wr.b(0,.015,0,.6,.15,.88,GREEN)
 Wr.base(.015,.415,'1l',GREEN);Wr.base(.415,1.015,'x',GREEN);Wr.front(.415,1.015,.15,.88,.58,GREEN,None);
 cyl(Wr.p(.56,.632,.845),Wr.p(.87,.632,.845),.006,BRASS)
 for q in(.59,.84): cyl(Wr.p(q,.60,.845),Wr.p(q,.632,.845),.005,BRASS)
-with tag(sink='belfast'): Wr.b(1.015,1.815,0,.58,.15,.65,CARC,0);Wr.front(1.015,1.415,.15,.655,.58,GREEN,'krt');Wr.front(1.415,1.815,.15,.655,.58,GREEN,'klt')
+with tag(sink='belfast|fluted'): Wr.b(1.015,1.815,0,.58,.15,.65,CARC,0);Wr.front(1.015,1.415,.15,.655,.58,GREEN,'krt');Wr.front(1.415,1.815,.15,.655,.58,GREEN,'klt')
 with tag(sink='steel|white'): Wr.b(1.015,1.815,.57,.58,.15,.88,CARC,0);Wr.front(1.015,1.415,.15,.88,.58,GREEN,'krt');Wr.front(1.415,1.815,.15,.88,.58,GREEN,'klt')
-Wr.base(1.815,2.515,'d3',GREEN);Wr.b(2.515,2.565,0,.6,.15,.88,GREEN)
+Wr.base(1.815,1.965,'1r',GREEN);Wr.base(1.965,2.565,'d3',GREEN)
 Wr.b(0,1.02,0,.625,.88,.91,Q,.003);Wr.b(1.81,2.565,0,.625,.88,.91,Q,.003);Wr.b(1.02,1.81,0,.14,.88,.91,Q,.003)
 # belfast
 sk=[(1.02,1.81,.14,.17),(1.02,1.81,.615,.645),(1.02,1.05,.14,.645),(1.78,1.81,.14,.645)]
-with tag(sink='belfast'):
+with tag(sink='fluted'):
+    for i in range(15): cyl(Wr.p(1.065+i*.05,.642,.69),Wr.p(1.065+i*.05,.642,.862),.0165,CER,16)
+with tag(sink='belfast|fluted'):
     for u0,u1,d0,d1 in sk: Wr.b(u0,u1,d0,d1,.66,.895,CER,.008)
     Wr.b(1.02,1.81,.14,.645,.66,.69,CER,.004)
 for k,M_ in(('steel',STEEL),('white',CER)):
@@ -344,12 +358,14 @@ def tap(R,u,d,z,m):
     tube([p(u,d,z+.18),p(u,d+.02,z+.31),p(u,d+.10,z+.36),p(u,d+.18,z+.31),p(u,d+.2,z+.22)],.011,m)
     for s_ in(-1,1): cyl(p(u,d,z+.09),p(u+s_*.06,d,z+.09),.009,m); cyl(p(u+s_*.055,d,z+.09),p(u+s_*.055,d+.045,z+.115),.0055,m)
 tap(Wr,1.415,.08,.91,BRASS)
-Wr.b(0,2.565,0,.012,.91,1.175,TILE,0)
+with tag(splash='!upstand'): Wr.b(0,2.565,0,.012,.91,1.175,TILE,0)
+Wr.b(0,2.565,0,.02,.91,1.01,Q,.002)
+with tag(lamps='wall'): wall_lamp(Wr,.20,1.86)
 # slim larder on step wall
 cur[0]='slim'
 L=Run((.64,0),(0,1),(1,0))
 with tag(side='larder'):
-    L.b(.97,1.75,0,.18,.15,2.30,GREEN,0);L.b(.97,1.75,0,.15,0,.15,GREEN);L.front(.97,1.36,.15,2.30,.18,GREEN,'br1.15');L.front(1.36,1.75,.15,2.30,.18,GREEN,'bl1.15');L.cornice(.97,1.75,.20,2.30,H,GREEN)
+    L.b(1.13,1.73,0,.25,0,.15,GREEN);L.b(1.13,1.73,0,.30,.15,2.30,GREEN,0);L.front(1.13,1.73,.15,1.40,.30,GREEN,'br1.15');L.front(1.13,1.73,1.40,2.30,.30,GREEN,'krb');L.cornice(1.13,1.73,.32,2.30,H,GREEN)
 with tag(side='shelves'):
     for z in(1.30,1.68):
         L.b(.30,1.74,0,.17,z,z+.032,OAK,.003)
@@ -367,16 +383,17 @@ for z in(.18,.76): cyl(L.p(.29,.075,z),L.p(.86,.075,z),.014,WHITE,16)
 cur[0]='util'
 U=Run((-3.40,1.437),(1,0),(0,-1)); X=3.677
 U.b(0,X,0,.53,0,.15,UTIL)
-U.b(0,.6,0,.58,.15,2.25,UTIL,0);U.front(0,.6,.15,2.25,.58,UTIL,'br1.1');U.cornice(0,.6,.60,2.25,HU,UTIL)
+U.b(0,.6,0,.58,.15,2.30,UTIL,0);U.front(0,.6,.15,2.30,.58,UTIL,'br1.1');U.cornice(0,.6,.60,2.30,HU,UTIL)
 U.base(.6,1.2,'d3',UTIL);U.base(1.2,1.8,'1l',UTIL);U.base(1.8,2.4,'1r',UTIL);U.base(2.4,3.0,'1l',UTIL)
 U.b(.6,3.02,0,.625,.88,.91,UTOP,.003)
-U.b(.6,3.02,0,.012,.91,1.45,TILEU,0)
+with tag(splash='!upstand'): U.b(.6,3.02,0,.012,.91,1.40,TILEU,0)
+U.b(.6,3.02,0,.02,.91,1.01,UTOP,.002)
 # laundry tower
 with tag(laundry='doors'):
-    for u0,u1,h in((3.02,3.3485,'br1.15'),(3.3485,3.677,'bl1.15')): U.front(u0,u1,.15,1.87,.60,UTIL,h,.06)
+    for u0,u1,h in((3.02,3.3485,'br1.15'),(3.3485,3.677,'bl1.15')): U.front(u0,u1,.15,1.93,.60,UTIL,h,.06)
 t0,t1=3.02,X
-U.b(t0,t0+.02,0,.60,.0,2.25,UTIL);U.b(t1-.02,t1,0,.60,0,2.25,UTIL);U.b(t0,t1,0,.02,0,2.25,UTIL);U.b(t0,t1,0,.60,1.86,1.88,UTIL);U.b(t0+.021,t1-.021,0,.58,1.881,2.249,UTIL,0)
-U.front(t0,(t0+t1)/2,1.88,2.25,.58,UTIL,'krb',.06);U.front((t0+t1)/2,t1,1.88,2.25,.58,UTIL,'klb',.06);U.cornice(t0,t1,.60,2.25,HU,UTIL)
+U.b(t0,t0+.02,0,.60,.0,2.30,UTIL);U.b(t1-.02,t1,0,.60,0,2.30,UTIL);U.b(t0,t1,0,.02,0,2.30,UTIL);U.b(t0,t1,0,.60,1.92,1.94,UTIL);U.b(t0+.021,t1-.021,0,.58,1.941,2.249,UTIL,0)
+U.front(t0,(t0+t1)/2,1.94,2.30,.58,UTIL,'krb',.06);U.front((t0+t1)/2,t1,1.94,2.30,.58,UTIL,'klb',.06);U.cornice(t0,t1,.60,2.30,HU,UTIL)
 for z in(.15,1.005):
     c=(t0+t1)/2;U.b(c-.298,c+.298,.03,.575,z,z+.845,WHITE,.006)
     p=U.p(c,.578,z+.37)
@@ -387,20 +404,22 @@ U.b(1.27,1.73,.12,.52,.91,.918,CER,.004);U.b(1.30,1.70,.15,.49,.914,.9195,mat('s
 tap(U,1.5,.07,.91,BRASS)
 cur[0]='wallunitsU'
 for u0,u1 in((.6,1.2),(1.8,2.4),(2.4,3.02)):
-    U.b(u0,u1,.0,.33,1.45,2.25,UTIL,0);m=(u0+u1)/2;U.front(u0,m,1.45,2.25,.33,UTIL,'krb',.065);U.front(m,u1,1.45,2.25,.33,UTIL,'klb',.065);U.cornice(u0,u1,.35,2.25,HU,UTIL);U.b(u0+.04,u1-.04,.2,.215,1.443,1.449,GLOW,0)
+    U.b(u0,u1,.0,.33,1.40,2.30,UTIL,0);m=(u0+u1)/2;U.front(u0,m,1.40,2.30,.33,UTIL,'krb',.065);U.front(m,u1,1.40,2.30,.33,UTIL,'klb',.065);U.cornice(u0,u1,.35,2.30,HU,UTIL);U.b(u0+.04,u1-.04,.2,.215,1.393,1.399,GLOW,0)
 U.b(1.2,1.8,0,.26,1.90,1.93,OAKX);cyl(U.p(1.2,.2,1.72),U.p(1.8,.2,1.72),.008,BRASS)
 for q,col in((1.29,LEAF),(1.44,CER),(1.62,POT)): 
     p=U.p(q,.13,1.93); lathe(p[0],p[1],p[2],[(.045,0),(.055,.03),(.055,.14),(.04,.17),(.038,.2)],col)
 # boot side: shallow shoe cabinet, peg rail, shelf
 cur[0]='boot'
-US.b(.80,1.86,0,.17,.08,.62,GREEN,0);US.b(.80,1.86,0,.14,0,.08,GREEN);US.front(.80,1.33,.08,.62,.17,GREEN,'cup',.065);US.front(1.33,1.86,.08,.62,.17,GREEN,'cup',.065);US.b(.79,1.87,0,.205,.62,.645,OAKX,.003)
+for z in(.12,.42):
+    for i in range(4): US.b(.82,1.84,.012+i*.05,.052+i*.05,z,z+.02,OAKX,.002)
+for q in(.80,1.82): US.b(q,q+.04,0,.205,0,.45,OAKX,.003)
 US.b(.80,1.86,0,.022,1.60,1.70,OAKX,.003)
 for i in range(6):
     q=.9+i*.172;cyl(US.p(q,.02,1.65),US.p(q,.085,1.662),.009,OAKX);cyl(US.p(q,.082,1.661),US.p(q,.094,1.663),.014,OAKX)
 US.b(.80,1.86,0,.19,1.86,1.885,OAKX,.003)
 for q in(.95,1.71): US.b(q-.012,q+.012,0,.15,1.74,1.86,OAKX)
 for q in(1.05,1.33,1.61): US.b(q-.12,q+.12,.02,.18,1.885,2.05,LINEN,.006);US.b(q-.03,q+.03,.18,.183,1.95,1.99,BRASS)
-p=US.p(1.0,.1,.645); lathe(p[0],p[1],p[2],[(.05,0),(.06,.06),(.05,.12)],CER)
+p=US.p(1.0,.1,.44); lathe(p[0],p[1],p[2],[(.05,0),(.06,.06),(.05,.12)],CER)
 # ---- decor kitchen
 cur[0]='decor'
 def plant(x,y,z,r,h,n,pot):
@@ -410,11 +429,6 @@ def plant(x,y,z,r,h,n,pot):
         q=Vector((x,y,z+h*.85)); tip=q+d*L_
         cyl(q,tip,.0015,LEAF,8); ball(tip.x,tip.y,tip.z,.022,LEAF,12,(random.random()*2,random.random()*2,t),(1,.55,.15))
 plant(.07,2.55,1.2,.055,.10,26,POT);plant(.07,3.9,1.2,.05,.09,22,CER)
-for q,h in((3.66,.17),(3.79,.14),(3.91,.11)): 
-    p=E.p(q,.13,.91); lathe(p[0],p[1],p[2],[(.045,0),(.048,.01),(.048,h),(.044,h+.005)],CER); cyl((p[0],p[1],p[2]+h),(p[0],p[1],p[2]+h+.018),.047,OAKZ)
-p=E.p(4.12,.32,.91); lathe(p[0],p[1],p[2],[(.05,0),(.06,.01),(.13,.075),(.135,.08),(.125,.075),(.05,.015)],POT)
-for i,(dx,dy) in enumerate(((0,.04),(.05,-.03),(-.05,-.03))):
-    ball(p[0]+dx,p[1]+dy,.98,.036,mat('ap%d'%i,['A5452F','8C9A45','B0562F'][i],.35))
 Wr.b(1.98,2.36,.06,.075,.91,1.16,OAKZ,.006)
 p=Wr.p(1.90,.12,.91); lathe(p[0],p[1],p[2],[(.03,0),(.032,.13),(.012,.15),(.012,.19)],mat('soap','6A4A2C',.2))
 p=Wr.p(.30,.2,.91); lathe(p[0],p[1],p[2],[(.07,0),(.075,.12),(.05,.17),(.045,.2)],STEEL)
@@ -431,6 +445,11 @@ with tag(light='pendant'):
     for y in LY:
         cyl((1.45,y,H-.02),(1.45,y,H),.05,BRASS,24);cyl((1.45,y,H-.2),(1.45,y,H-.02),.003,BLACK,8)
         lathe(1.45,y,H-.33,[(.135,0),(.125,.045),(.08,.10),(.03,.125),(.025,.15)],GREEN,36);lathe(1.45,y,H-.328,[(.05,0),(.05,.03),(.02,.05)],GLOW,20)
+with tag(light='opal'):
+    for y in (LY[1]-.35,LY[2]+.35):
+        cyl((1.45,y,H-.02),(1.45,y,H),.05,BRASS,24);cyl((1.45,y,H-.17),(1.45,y,H-.02),.007,BRASS,12)
+        tube([(1.45,y-.24,H-.21),(1.45,y-.22,H-.165),(1.45,y,H-.17),(1.45,y+.22,H-.165),(1.45,y+.24,H-.21)],.007,BRASS)
+        for q in(-.24,.24): cyl((1.45,y+q,H-.25),(1.45,y+q,H-.21),.02,BRASS,20);lathe(1.45,y+q,H-.32,[(.13,0),(.11,.02),(.055,.05),(.022,.07)],OPAL,36);ball(1.45,y+q,H-.305,.028,GLOW,16)
 TG['light']='globe'
 for y in LY:
     cyl((1.45,y,H-.02),(1.45,y,H),.06,BRASS); cyl((1.45,y,H-.07),(1.45,y,H-.02),.012,BRASS)
@@ -441,8 +460,7 @@ sx,sy=-3.40+1.83,1.437-.835
 cyl((sx,sy,HU-.012),(sx,sy,HU+.001),.20,WHITE,64);cyl((sx,sy,HU-.014),(sx,sy,HU),.175,SUNP,64)
 # sockets/switches
 for y in(.14,.24): L.b(y-.043,y+.043,0,.008,1.05,1.136,WHITE)
-for u in(4.24,): E.b(u-.073,u+.073,.012,.02,1.10,1.186,WHITE)
-for u in(.22,): Wr.b(u-.073,u+.073,.012,.02,1.0,1.086,WHITE)
+for u in(.22,): Wr.b(u-.073,u+.073,.0,.012,1.05,1.136,WHITE)
 # exterior
 cur[0]='ext'
 box(-60,60,-60,80,-.7,-.6,GRASS,0);box(.6,2.35,4.74,5.64,-.6,-.03,CONC);box(.6,2.35,5.64,5.9,-.6,-.2,CONC);box(.6,2.35,5.9,6.15,-.6,-.37,CONC)
@@ -475,7 +493,8 @@ import numpy as np
 for obs in groups.values():
     for ob in obs:
         t=ob.get('tg','')
-        if t and any(DEFAULT[c.split('=')[0]] not in c.split('=')[1].split('|') for c in t.split('&')): ob.hide_viewport=ob.hide_render=True
+        off=lambda k,v:DEFAULT[k]==v[1:] if v[0]=='!' else DEFAULT[k] not in v.split('|')
+        if t and any(off(*c.split('=')) for c in t.split('&')): ob.hide_viewport=ob.hide_render=True
 bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('kitchen.blend'),compress=True)
 for obs in groups.values():
     for ob in obs: ob.hide_viewport=False

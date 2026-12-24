@@ -24,21 +24,24 @@ Then commit `index.html`, `kitchen-model.json` and `kitchen.blend` together. Pus
 ## Adding choices
 
 - **A colour, worktop, tile or floor:** add a line to `PAINT`, `W_`, `TL` or `FL` in `index.html`. No rebuild needed.
-- **A shape:** build it in `build_model.py` inside `with tag(sink='new'):`, then add `new` to the matching list in `O`.
+- **A shape:** build it in `build_model.py` inside `with tag(sink='new'):` (`'a|b'` means either, `'!a'` means anything but a), then add `new` to the matching list in `O`.
 - Add new choices at the end of a list, and new lists at the end of `O`. Shared links store positions, so reordering breaks old links.
 - The sizes shown on the page (`facts` in `index.html`) repeat the rules in `build_model.py`. Change both.
 
-## Layout sizes
+## Units
 
-- Hob side, American fridge and pull-out larder (default): 990 mm fridge surround for a 910 mm fridge, 300 mm pull-out larder, 600 mm ovens, 2.48 m of worktop.
-- Hob side, American fridge and full larder: 990, 600 and 600 mm, 2.18 m of worktop.
-- Hob side, built-in fridge: 600, 600 and 600 mm, 2.57 m of worktop.
-- Sink side: 15 mm filler, 400 mm pull-out bins, 600 mm dishwasher, 800 mm sink unit centred on the window, 700 mm drawers, 50 mm filler.
-- Two-front drawer units have a hidden internal drawer behind the top front (not modelled).
-- Utility, from the back door: 600 mm coats cupboard, 600 mm drawers, 600 mm sink unit, two 600 mm cupboards, stacked washer and dryer.
+All cabinets are DIY Kitchens sizes. `RUN` and `unitList` in `index.html` hold the widths and codes, and must match the table near the end of the hob side section in `build_model.py`.
+
+- Hob side, default: 1000 mm fridge bay (910 mm fridge, TB1036-1 top box), end panel, 300 mm pull-out larder, 600 mm oven and microwave housing, end panel, then 800, 800 (hob) and 800 mm, 25 mm filler.
+- The hob unit has doors, not drawers: DIY Kitchens say most venting hobs don't work above drawers.
+- Sink side: 15 mm filler, 400 bins, 600 dishwasher, 800 sink, 150 towel rail, 600 drawers. That fills the wall with only 15 mm to spare.
+- Utility: 600 broom unit, 600 drawers, 600 sink, two 600 bases, then washer and dryer stacked between end panels with a 600 top box.
+- The boot rack, open shelves and long shelf are not DIY Kitchens units.
+- The quartz upstand (100 mm) and the panel behind the hob are always shown and follow the worktop colour.
 
 ## Still to confirm
 
 - The utility was scaled from the plan and its 2.4 m ceiling is assumed. Measure both.
-- The fridge depth (730 mm plus handles) and air gaps are typical figures, not from a chosen model.
+- The fridge depth (730 mm plus handles) is a typical figure, not from a chosen model.
+- The architect's notes call for a wall or ceiling extract fan of 60 litres a second in the kitchen. Confirm the venting hob meets this.
 - The hob position differs from the architect's plan, and the oven needs its own supply in the tower.
